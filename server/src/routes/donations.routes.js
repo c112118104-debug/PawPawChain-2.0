@@ -145,9 +145,7 @@ donationsRouter.post("/", requireAuth, async (req, res, next) => {
       userTotalWeightKg: totalWeight
     });
 
-    const donationRewards = expandDonation(donation).rewards;
-    const allRewardsSent = donationRewards.length > 0 && donationRewards.every((reward) => reward.status === "SENT");
-    donation.status = allRewardsSent ? "REWARDED" : "ON_CHAIN";
+    donation.status = "ON_CHAIN";
     donation.updatedAt = new Date().toISOString();
     saveRuntimeState();
 

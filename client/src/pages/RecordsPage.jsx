@@ -6,19 +6,24 @@ import { api, uploadUrl } from "../lib/api";
 const timeline = [
   { status: "DONATED", label: "完成捐贈" },
   { status: "ON_CHAIN", label: "寫入 XRPL" },
+  { status: "PROCESSING", label: "平台處理" },
   { status: "SHIPPING", label: "配送中" },
   { status: "DELIVERED", label: "收容所收貨" },
   { status: "REWARDED", label: "發送 Token / NFT" }
 ];
 
+const timelineIndexByStatus = timeline.reduce((acc, item, index) => {
+  acc[item.status] = index;
+  return acc;
+}, {});
+
 function DonationTimeline({ donation }) {
-  const currentIndex = Math.max(0, timeline.findIndex((item) => item.status === donation.status));
-  const hasReward = donation.rewards?.some((reward) => reward.status === "SENT");
+  const currentIndex = timelineIndexByStatus[donation.status] ?? 0;
 
   return (
-    <div className="mt-4 grid gap-2 sm:grid-cols-5">
+    <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
       {timeline.map((item, index) => {
-        const done = index <= currentIndex || (item.status === "REWARDED" && hasReward);
+        const done = index <= currentIndex;
         return (
           <div
             key={item.status}
@@ -26,6 +31,7 @@ function DonationTimeline({ donation }) {
               done ? "border-leaf bg-mint text-leaf" : "border-[#eadfce] bg-white/70 text-[#7b857e]"
             }`}
           >
+            <div className="mb-1 text-[11px] opacity-75">STEP {String(index + 1).padStart(2, "0")}</div>
             <div className="flex items-center gap-1">
               {done ? <CheckCircle2 size={14} /> : <span className="h-3.5 w-3.5 rounded-full border border-current" />}
               {item.label}

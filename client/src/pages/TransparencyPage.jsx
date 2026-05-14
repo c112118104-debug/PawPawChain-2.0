@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
-import { Camera, ExternalLink, FileText, Hash, SearchCheck, ShieldCheck, Truck } from "lucide-react";
+import { Camera, ExternalLink, FileText, Hash, SearchCheck, ShieldCheck } from "lucide-react";
 import StatusBadge from "../components/StatusBadge";
 import { api, uploadUrl } from "../lib/api";
 
-const statusOrder = ["DONATED", "ON_CHAIN", "SHIPPING", "DELIVERED", "REWARDED"];
-const statusText = {
-  DONATED: "完成捐贈",
-  ON_CHAIN: "寫入 XRPL",
-  SHIPPING: "配送中",
-  DELIVERED: "收容所收貨",
-  REWARDED: "發送憑證"
-};
+const proofSteps = [
+  { status: "DONATED", label: "完成捐贈" },
+  { status: "ON_CHAIN", label: "寫入 XRPL" },
+  { status: "PROCESSING", label: "平台處理" },
+  { status: "SHIPPING", label: "配送中" },
+  { status: "DELIVERED", label: "收容所收貨" },
+  { status: "REWARDED", label: "發送憑證" }
+];
+
+const stepIndexByStatus = proofSteps.reduce((acc, step, index) => {
+  acc[step.status] = index;
+  return acc;
+}, {});
 
 function shortText(value, head = 12, tail = 8) {
   if (!value) return "-";
@@ -19,22 +24,21 @@ function shortText(value, head = 12, tail = 8) {
 }
 
 function ProofTimeline({ donation }) {
-  const currentIndex = Math.max(0, statusOrder.indexOf(donation.status));
-  const rewarded = donation.rewards?.some((reward) => reward.status === "SENT");
+  const currentIndex = stepIndexByStatus[donation.status] ?? 0;
 
   return (
-    <div className="mt-4 grid gap-2 sm:grid-cols-5">
-      {statusOrder.map((status, index) => {
-        const completed = index <= currentIndex || (status === "REWARDED" && rewarded);
+    <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+      {proofSteps.map((step, index) => {
+        const completed = index <= currentIndex;
         return (
           <div
-            key={status}
+            key={step.status}
             className={`rounded-md border px-3 py-2 text-xs font-bold ${
               completed ? "border-leaf bg-mint text-leaf" : "border-[#eadfce] bg-white/70 text-[#7b857e]"
             }`}
           >
             <span className="block text-[11px] opacity-75">STEP {String(index + 1).padStart(2, "0")}</span>
-            {statusText[status]}
+            {step.label}
           </div>
         );
       })}
@@ -147,7 +151,7 @@ export default function TransparencyPage() {
           </p>
           <h1 className="mt-4 text-3xl font-black">公開透明紀錄</h1>
           <p className="mt-2 max-w-2xl leading-7 text-[#6c5c48]">
-            不需要登入也能查詢每一筆捐贈的品項、重量、接收收容所、IPFS 收據、XRPL Hash 與收貨照片，讓公益捐贈更容易被驗證。
+            不需要登入也能查詢每一筆捐贈的品項、重量、接收收容所、IPFS 收據、XRPL Hash 與收貨照片。
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -177,6 +181,7 @@ export default function TransparencyPage() {
             <option value="">全部狀態</option>
             <option value="DONATED">已完成捐贈</option>
             <option value="ON_CHAIN">已上鏈</option>
+            <option value="PROCESSING">處理中</option>
             <option value="SHIPPING">配送中</option>
             <option value="DELIVERED">已送達</option>
             <option value="REWARDED">已發送憑證</option>
@@ -201,7 +206,7 @@ export default function TransparencyPage() {
           隱私設計
         </div>
         <p className="mt-2 text-sm leading-6 text-[#6c5c48]">
-          公開頁只顯示捐贈摘要與可驗證證明，不公開捐贈者 Email、電話或完整個資；完整個資僅保留在平台後台管理。
+          公開頁只顯示捐贈摘要與可驗證證明，不公開捐贈者 Email、電話或完整個資。
         </p>
       </div>
     </section>
