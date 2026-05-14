@@ -104,7 +104,7 @@ export async function createTrustLinePayload({ account, issuerAddress, currency,
       },
       custom_meta: {
         identifier: "pawpawchain-trustline",
-        instruction: `建立 ${currency} TrustLine，讓平台可以發送捐贈回饋 Token。`
+        instruction: `建立 ${currency} TrustLine，讓 PawPawChain 可以發送 PAWPAW Token。`
       }
     },
     {

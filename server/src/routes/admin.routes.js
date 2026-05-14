@@ -48,7 +48,7 @@ adminRouter.get("/overview", (_req, res) => {
 
 adminRouter.patch("/feed-items/:id", (req, res) => {
   const item = feedItems.find((feedItem) => feedItem.id === req.params.id);
-  if (!item) return res.status(404).json({ message: "找不到飼料品項。" });
+  if (!item) return res.status(404).json({ message: "找不到飼料品項" });
 
   Object.assign(item, req.body);
   saveRuntimeState();
@@ -57,7 +57,7 @@ adminRouter.patch("/feed-items/:id", (req, res) => {
 
 adminRouter.patch("/shelters/:id", (req, res) => {
   const shelter = shelters.find((item) => item.id === req.params.id);
-  if (!shelter) return res.status(404).json({ message: "找不到收容所。" });
+  if (!shelter) return res.status(404).json({ message: "找不到收容所" });
 
   Object.assign(shelter, req.body);
   saveRuntimeState();

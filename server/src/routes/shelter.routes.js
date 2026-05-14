@@ -12,7 +12,16 @@ const storage = multer.diskStorage({
   }
 });
 
-const upload = multer({ storage });
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
+      return cb(new Error("只支援 JPG、PNG 或 WebP 圖片"));
+    }
+    return cb(null, true);
+  }
+});
 
 export const shelterRouter = Router();
 
@@ -32,12 +41,12 @@ shelterRouter.patch("/donations/:id/status", requireAuth, requireRole("SHELTER_A
   const donation = visibleShelterDonations(req.user).find((item) => item.id === req.params.id);
 
   if (!donation) {
-    return res.status(404).json({ message: "找不到捐贈紀錄。" });
+    return res.status(404).json({ message: "找不到捐贈紀錄" });
   }
 
   const allowed = ["PENDING", "DONATED", "PROCESSING", "SHIPPING", "DELIVERED", "ON_CHAIN", "REWARDED"];
   if (!allowed.includes(status)) {
-    return res.status(400).json({ message: "狀態不正確。" });
+    return res.status(400).json({ message: "狀態不合法" });
   }
 
   donation.status = status;
@@ -57,11 +66,11 @@ shelterRouter.post(
     const donation = visibleShelterDonations(req.user).find((item) => item.id === req.params.id);
 
     if (!donation) {
-      return res.status(404).json({ message: "找不到捐贈紀錄。" });
+      return res.status(404).json({ message: "找不到捐贈紀錄" });
     }
 
     if (!req.file) {
-      return res.status(400).json({ message: "請選擇照片。" });
+      return res.status(400).json({ message: "請上傳收貨照片" });
     }
 
     donation.receiptPhotoUrl = `/uploads/${path.basename(req.file.filename)}`;

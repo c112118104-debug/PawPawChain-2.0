@@ -9,6 +9,7 @@ import NftGalleryPage from "./pages/NftGalleryPage";
 import ProfilePage from "./pages/ProfilePage";
 import RecordsPage from "./pages/RecordsPage";
 import ShelterDashboard from "./pages/ShelterDashboard";
+import TransparencyPage from "./pages/TransparencyPage";
 import { useAuthStore } from "./store/authStore";
 
 function ProtectedRoute({ children, roles }) {
@@ -48,6 +49,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/transparency" element={<TransparencyPage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route
           path="/profile"

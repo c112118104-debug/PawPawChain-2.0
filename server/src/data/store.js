@@ -34,7 +34,7 @@ export const feedItems = [
     category: "dog_food",
     weightKg: 5,
     unitPrice: 480,
-    description: "一般捐贈方案，可支援中型犬數日份量。"
+    description: "一般捐贈份量，能支援一段時間的日常餵養。"
   },
   {
     id: "feed-dog-10",
@@ -42,7 +42,7 @@ export const feedItems = [
     category: "dog_food",
     weightKg: 10,
     unitPrice: 900,
-    description: "大額捐贈方案，適合長期支持。"
+    description: "大額補給，適合支援收容所集中配送。"
   },
   {
     id: "feed-cat-1",
@@ -50,7 +50,7 @@ export const feedItems = [
     category: "cat_food",
     weightKg: 1,
     unitPrice: 120,
-    description: "小額捐贈，支援貓咪日常飼料。"
+    description: "小額貓糧補給，適合第一次參與捐贈。"
   },
   {
     id: "feed-cat-5",
@@ -58,7 +58,7 @@ export const feedItems = [
     category: "cat_food",
     weightKg: 5,
     unitPrice: 560,
-    description: "一般捐贈方案，適合中途之家常態補給。"
+    description: "穩定支援貓咪照護與中途安置需求。"
   },
   {
     id: "feed-cat-10",
@@ -66,7 +66,7 @@ export const feedItems = [
     category: "cat_food",
     weightKg: 10,
     unitPrice: 1050,
-    description: "大額捐贈方案，支援多貓收容空間。"
+    description: "大份量貓糧，可協助多貓收容單位補足庫存。"
   },
   {
     id: "feed-can",
@@ -74,7 +74,7 @@ export const feedItems = [
     category: "canned_food",
     weightKg: 3,
     unitPrice: 650,
-    description: "狗貓皆可的營養罐頭組合。"
+    description: "犬貓皆可使用，適合搭配乾糧補充營養。"
   },
   {
     id: "feed-custom",
@@ -82,7 +82,7 @@ export const feedItems = [
     category: "custom",
     weightKg: 1,
     unitPrice: 100,
-    description: "平台依金額換算飼料數量。"
+    description: "由平台依金額換算可採購的飼料重量。"
   }
 ];
 
@@ -174,7 +174,7 @@ export const donations = [
     xrplHash: "A7F29C0DEMOXRPLHASH001",
     recordHash: "rec_a1d7e9b21d",
     receiptPhotoUrl: "https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=900&q=80",
-    shelterNote: "已收到貓飼料並完成入庫，感謝捐贈者支持。",
+    shelterNote: "已收到貓飼料並完成入庫，會優先提供給幼貓照護區。",
     createdAt: new Date(now.getTime() - 86400000 * 3).toISOString(),
     updatedAt: new Date(now.getTime() - 86400000 * 2).toISOString()
   },

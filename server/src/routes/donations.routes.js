@@ -56,12 +56,12 @@ donationsRouter.get("/:id", requireAuth, (req, res) => {
   const donation = donations.find((item) => item.id === req.params.id || item.donationNo === req.params.id);
 
   if (!donation) {
-    return res.status(404).json({ message: "找不到捐贈紀錄。" });
+    return res.status(404).json({ message: "找不到捐贈紀錄" });
   }
 
   const isOwner = donation.userId === req.user.id;
   if (!isOwner && req.user.role !== "ADMIN" && req.user.role !== "SHELTER_ADMIN") {
-    return res.status(403).json({ message: "權限不足。" });
+    return res.status(403).json({ message: "沒有權限查看此捐贈紀錄" });
   }
 
   return res.json({ donation: expandDonation(donation) });
@@ -73,7 +73,7 @@ donationsRouter.post("/", requireAuth, async (req, res, next) => {
     const feedItem = feedItems.find((item) => item.id === feedItemId && item.isActive !== false);
 
     if (!feedItem) {
-      return res.status(400).json({ message: "請選擇有效的飼料品項。" });
+      return res.status(400).json({ message: "請選擇有效的飼料品項" });
     }
 
     const selectedQuantity = Math.max(1, Number(quantity));
@@ -82,7 +82,7 @@ donationsRouter.post("/", requireAuth, async (req, res, next) => {
     const shelter = shelterId ? shelters.find((item) => item.id === shelterId) : shelters[donations.length % shelters.length];
 
     if (shelterId && !shelter) {
-      return res.status(400).json({ message: "指定的收容所不存在。" });
+      return res.status(400).json({ message: "指定的收容所不存在" });
     }
 
     const donation = {

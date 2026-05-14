@@ -14,7 +14,7 @@ function formatNumber(value) {
 
 function levelTone(level) {
   if (level?.includes("公益大使")) return "bg-[#ffe2d9] text-coral";
-  if (level?.includes("英雄")) return "bg-[#fff4d6] text-[#8a5a00]";
+  if (level?.includes("補給英雄")) return "bg-[#fff4d6] text-[#8a5a00]";
   if (level?.includes("守護者")) return "bg-mint text-leaf";
   return "bg-[#eef3f7] text-[#3152a0]";
 }
@@ -103,7 +103,7 @@ export default function LeaderboardPage() {
           </p>
           <h1 className="mt-4 text-3xl font-black">公益守護榜</h1>
           <p className="mt-2 max-w-2xl leading-7 text-[#6c5c48]">
-            依累積 PAWPAW Token、捐贈公斤數與捐贈次數呈現公益參與程度；榜單採暱稱化顯示，兼顧鼓勵與個資保護。
+            依照 PAWPAW Token、累積捐贈重量與捐贈次數計算排行榜，讓參與者看見自己的公益累積與下一個等級。
           </p>
         </div>
         <div className="grid gap-3 sm:grid-cols-3">
@@ -125,10 +125,10 @@ export default function LeaderboardPage() {
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <div className="inline-flex rounded-md border border-[#eadfce] bg-white/70 p-1 shadow-sm">
           <button className={scope === "all" ? "btn-primary min-h-10" : "btn-secondary min-h-10 border-0 shadow-none"} type="button" onClick={() => setScope("all")}>
-            總榜
+            全部
           </button>
           <button className={scope === "month" ? "btn-primary min-h-10" : "btn-secondary min-h-10 border-0 shadow-none"} type="button" onClick={() => setScope("month")}>
-            本月榜
+            本月
           </button>
         </div>
         <select className="input max-w-72" value={shelterId} onChange={(event) => setShelterId(event.target.value)}>
@@ -158,11 +158,11 @@ export default function LeaderboardPage() {
               <div className="h-full rounded-full bg-leaf" style={{ width: `${progress}%` }} />
             </div>
             <p className="mt-2 text-xs text-[#637168]">
-              {currentUser.nextLevel ? `距離 ${currentUser.nextLevel} 還差 ${currentUser.remainingToNext} PAWPAW` : "已達最高公益等級"}
+              {currentUser.nextLevel ? `距離 ${currentUser.nextLevel} 還需要 ${currentUser.remainingToNext} PAWPAW` : "你已達到最高公益等級"}
             </p>
           </div>
           <div className="rounded-md bg-[#fff8eb] px-4 py-3 text-sm">
-            <p className="font-black text-coral">持續參與</p>
+            <p className="font-black text-coral">等級規則</p>
             <p className="mt-1 text-[#6c5c48]">每 1 kg 飼料 = 10 PAWPAW</p>
           </div>
         </div>
@@ -175,8 +175,8 @@ export default function LeaderboardPage() {
         {podium.length === 0 ? (
           <div className="panel col-span-full p-8 text-center">
             <Sparkles className="mx-auto text-coral" size={42} />
-            <h2 className="mt-3 text-2xl font-black">目前尚無榜單資料</h2>
-            <p className="mt-2 text-[#637168]">完成第一筆捐贈後，公益守護榜就會開始累積排名。</p>
+            <h2 className="mt-3 text-2xl font-black">目前還沒有排行榜資料</h2>
+            <p className="mt-2 text-[#637168]">完成捐贈後，公益守護榜會開始累積排名。</p>
           </div>
         ) : null}
       </div>
@@ -184,12 +184,12 @@ export default function LeaderboardPage() {
       <div className="panel mt-6 overflow-hidden">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eadfce] p-5">
           <div>
-            <h2 className="text-2xl font-black">完整榜單</h2>
-            <p className="mt-1 text-sm text-[#637168]">依 PAWPAW、公斤數、捐贈次數排序。</p>
+            <h2 className="text-2xl font-black">完整排名</h2>
+            <p className="mt-1 text-sm text-[#637168]">依 PAWPAW、重量、次數排序。</p>
           </div>
           <div className="flex items-center gap-2 text-sm font-bold text-leaf">
             <UsersRound size={18} />
-            {formatNumber(rows.length)} 位守護者
+            {formatNumber(rows.length)} 位參與者
           </div>
         </div>
 
@@ -218,23 +218,23 @@ export default function LeaderboardPage() {
         <div className="care-note pl-5">
           <div className="flex items-center gap-2 font-black">
             <HeartHandshake className="text-coral" size={18} />
-            公益積分
+            參與感
           </div>
-          <p className="mt-2 text-sm leading-6 text-[#6c5c48]">PAWPAW 是公益參與點數，不具投資或金融交易用途。</p>
+          <p className="mt-2 text-sm leading-6 text-[#6c5c48]">PAWPAW 不只是代幣，也能代表使用者在公益平台上的參與累積。</p>
         </div>
         <div className="care-note pl-5">
           <div className="flex items-center gap-2 font-black">
             <Award className="text-leaf" size={18} />
             等級徽章
           </div>
-          <p className="mt-2 text-sm leading-6 text-[#6c5c48]">依累積 PAWPAW 升級，並搭配感謝 NFT 做公益證明。</p>
+          <p className="mt-2 text-sm leading-6 text-[#6c5c48]">累積捐贈達到條件後，可取得不同等級的感謝 NFT 徽章。</p>
         </div>
         <div className="care-note pl-5">
           <div className="flex items-center gap-2 font-black">
             <Medal className="text-[#8a5a00]" size={18} />
-            匿名保護
+            公開激勵
           </div>
-          <p className="mt-2 text-sm leading-6 text-[#6c5c48]">排行榜以暱稱化方式呈現，避免公開完整個資。</p>
+          <p className="mt-2 text-sm leading-6 text-[#6c5c48]">排行榜只顯示遮罩姓名，保留參與感也兼顧隱私。</p>
         </div>
       </div>
     </section>

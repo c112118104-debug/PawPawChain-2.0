@@ -4,7 +4,7 @@ import { getNftBadgeConfig } from "../config/nftBadges.js";
 import { pinJsonToIpfs, pinLocalFileToIpfs } from "./pinata.service.js";
 import { mintDonationNft, sendPawpawToken } from "./xrpl.service.js";
 
-export function calculateTokenAmount(totalWeightKg, amount) {
+export function calculateTokenAmount(totalWeightKg, _amount) {
   return Math.max(1, Math.round(totalWeightKg * 10));
 }
 
@@ -101,7 +101,7 @@ export async function issueRewards({ user, donation, feedItem, shelter, userTota
 export async function retryReward(rewardId) {
   const reward = rewards.find((item) => item.id === rewardId);
   if (!reward) {
-    const error = new Error("找不到回饋紀錄。");
+    const error = new Error("找不到獎勵紀錄");
     error.status = 404;
     throw error;
   }
@@ -110,7 +110,7 @@ export async function retryReward(rewardId) {
   const user = users.find((item) => item.id === reward.userId);
 
   if (!donation || !user) {
-    const error = new Error("找不到回饋對應的捐贈或使用者。");
+    const error = new Error("找不到獎勵對應的捐贈或會員");
     error.status = 404;
     throw error;
   }
@@ -127,7 +127,7 @@ export async function retryReward(rewardId) {
     if (reward.type === "NFT") {
       const metadataUri = reward.metadataCid ? `ipfs://${reward.metadataCid}` : reward.metadataUri;
       if (!metadataUri) {
-        throw new Error("NFT 回饋缺少 Metadata URI。");
+        throw new Error("NFT 缺少 Metadata URI");
       }
 
       const nftResult = await mintDonationNft({
@@ -145,7 +145,7 @@ export async function retryReward(rewardId) {
     return reward;
   } catch (error) {
     reward.status = "PENDING";
-    reward.errorMessage = error.response?.data?.message ?? error.message ?? "重試回饋失敗";
+    reward.errorMessage = error.response?.data?.message ?? error.message ?? "獎勵重試失敗";
     reward.retriedAt = new Date().toISOString();
     saveRuntimeState();
     throw error;

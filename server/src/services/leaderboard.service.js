@@ -1,7 +1,7 @@
 import { donations, rewards, shelters, users } from "../data/store.js";
 
 export const impactLevels = [
-  { name: "PawPawChain 公益大使", minPawpaw: 500, badge: "公益大使徽章" },
+  { name: "PawPawChain 公益大使", minPawpaw: 500, badge: "PawPawChain 公益大使徽章" },
   { name: "飼料補給英雄", minPawpaw: 100, badge: "飼料補給英雄徽章" },
   { name: "浪浪守護者", minPawpaw: 50, badge: "浪浪守護者徽章" },
   { name: "初心捐贈者", minPawpaw: 0, badge: "初心愛心徽章" }
@@ -53,7 +53,7 @@ export function buildLeaderboard({ scope = "all", shelterId, currentUserId } = {
       const totalWeightKg = userDonations.reduce((sum, donation) => sum + donation.totalWeightKg, 0);
       const donationCount = userDonations.length;
       const pawpaw = userDonations.reduce((sum, donation) => sum + tokenAmountForDonation(donation), 0);
-      const latestDonation = userDonations.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+      const latestDonation = [...userDonations].sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
       const level = resolveLevel(pawpaw);
       const topNft = rewards
         .filter((reward) => reward.userId === user.id && reward.type === "NFT")

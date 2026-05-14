@@ -17,7 +17,7 @@ const badgeStyle = {
   "飼料補給英雄徽章": {
     accent: "from-[#d8ebf6] via-[#fff4d6] to-[#ffe2d9]",
     ring: "border-[#3152a0]",
-    title: "補給英雄"
+    title: "飼料補給英雄"
   },
   "PawPawChain 公益大使徽章": {
     accent: "from-[#ffe2d9] via-[#fff4d6] to-[#dff3e6]",
@@ -130,12 +130,12 @@ export default function NftGalleryPage() {
           </p>
           <h1 className="mt-4 text-3xl font-black">我的感謝 NFT</h1>
           <p className="mt-2 max-w-2xl leading-7 text-[#6c5c48]">
-            每次捐贈後獲得的感謝 NFT 會集中在這裡，作為你的公益參與證明，也能回查對應的捐贈內容與 XRPL 紀錄。
+            每一張徽章都對應一筆捐贈紀錄，保存捐贈編號、品項、重量、收容所與鏈上交易資訊，作為公益參與證明。
           </p>
         </div>
         <div className="grid min-w-72 gap-3 sm:grid-cols-2">
           <div className="rounded-md border border-[#eadfce] bg-white/80 px-4 py-3 shadow-sm">
-            <p className="text-sm font-semibold text-[#637168]">擁有 NFT</p>
+            <p className="text-sm font-semibold text-[#637168]">感謝 NFT</p>
             <p className="mt-1 text-3xl font-black text-ink">{nfts.length}</p>
           </div>
           <div className="rounded-md border border-[#eadfce] bg-white/80 px-4 py-3 shadow-sm">
@@ -157,7 +157,7 @@ export default function NftGalleryPage() {
           <div>
             <h2 className="text-2xl font-black">尚未取得感謝 NFT</h2>
             <p className="mx-auto mt-2 max-w-xl leading-7 text-[#637168]">
-              完成第一筆飼料捐贈後，系統會依累積重量發送感謝徽章，這裡就會出現你的 NFT 收藏。
+              完成第一筆捐贈後，平台會依照捐贈累積重量建立感謝 NFT，這裡會顯示你的公益徽章。
             </p>
           </div>
           <Link className="btn-primary mx-auto" to="/donate">

@@ -14,7 +14,7 @@ walletRouter.get("/trustline/status", requireAuth, async (req, res, next) => {
       return res.json({
         exists: false,
         needsWallet: true,
-        message: "請先使用 Xaman 登入或綁定 XRPL 錢包地址。"
+        message: "請先使用 Xaman 登入或綁定 XRPL 錢包地址"
       });
     }
 
@@ -23,9 +23,9 @@ walletRouter.get("/trustline/status", requireAuth, async (req, res, next) => {
       ...status,
       needsWallet: false,
       message: status.invalidAddress
-        ? "目前綁定的錢包地址格式不正確，請使用 Xaman 登入或綁定有效 XRPL 地址。"
+        ? "目前綁定的地址不是有效的 XRPL Classic Address，請重新綁定 Xaman 錢包。"
         : status.accountNotFound
-          ? "這個 Xaman 錢包地址目前尚未在 XRPL Testnet 啟用，請先切到 Testnet 並取得測試 XRP。"
+          ? "這個 Xaman 錢包地址目前尚未在 XRPL Testnet 啟用，請先取得測試 XRP。"
           : undefined
     });
   } catch (error) {
@@ -36,16 +36,16 @@ walletRouter.get("/trustline/status", requireAuth, async (req, res, next) => {
 walletRouter.post("/trustline/request", requireAuth, async (req, res, next) => {
   try {
     if (!req.user.walletAddress) {
-      return res.status(400).json({ message: "請先使用 Xaman 登入或綁定 XRPL 錢包地址。" });
+      return res.status(400).json({ message: "請先使用 Xaman 登入或綁定 XRPL 錢包地址" });
     }
 
     if (!(await isValidClassicAddress(req.user.walletAddress))) {
-      return res.status(400).json({ message: "目前綁定的錢包地址格式不正確，請使用 Xaman 登入或綁定有效 XRPL 地址。" });
+      return res.status(400).json({ message: "目前綁定的地址不是有效的 XRPL Classic Address" });
     }
 
     const issuerAddress = await getIssuerAddress();
     if (!issuerAddress) {
-      return res.status(500).json({ message: "平台尚未設定 XRPL Issuer 錢包。" });
+      return res.status(500).json({ message: "平台尚未設定 XRPL Issuer 錢包" });
     }
 
     const payload = await createTrustLinePayload({
@@ -71,24 +71,24 @@ walletRouter.post("/trustline/verify", requireAuth, async (req, res, next) => {
   try {
     const { uuid } = req.body;
     if (!uuid) {
-      return res.status(400).json({ message: "缺少 Xaman payload uuid。" });
+      return res.status(400).json({ message: "缺少 Xaman payload uuid" });
     }
 
     const payload = await resolveXamanPayload(uuid);
     if (!payload) {
-      return res.status(404).json({ message: "找不到 Xaman payload。" });
+      return res.status(404).json({ message: "找不到 Xaman payload" });
     }
 
     if (payload.cancelled) {
-      return res.status(400).json({ message: "使用者已取消 Xaman 簽名。" });
+      return res.status(400).json({ message: "使用者已取消 Xaman 簽名" });
     }
 
     if (payload.expired) {
-      return res.status(400).json({ message: "Xaman 簽名請求已逾時。" });
+      return res.status(400).json({ message: "Xaman 簽名請求已過期" });
     }
 
     if (!payload.signed) {
-      return res.status(202).json({ signed: false, message: "尚未完成 Xaman 簽名。" });
+      return res.status(202).json({ signed: false, message: "尚未完成 Xaman 簽名" });
     }
 
     if (payload.account && payload.account !== req.user.walletAddress) {
@@ -104,9 +104,9 @@ walletRouter.post("/trustline/verify", requireAuth, async (req, res, next) => {
       dispatchedResult: payload.dispatchedResult,
       trustLine: status,
       message: redundant
-        ? "TrustLine 設定與目前鏈上狀態相同，無需重複建立。"
+        ? "TrustLine 已存在，不需要重複建立。"
         : status.exists
-          ? "PAWPAW TrustLine 已建立成功。"
+          ? "PAWPAW TrustLine 已建立。"
           : undefined,
       user: publicUser(req.user)
     });

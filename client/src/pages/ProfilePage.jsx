@@ -29,9 +29,9 @@ export default function ProfilePage() {
     try {
       const response = await api.get("/wallet/trustline/status");
       setTrustLine(response.data);
-      setTrustMessage(response.data.exists ? "PAWPAW TrustLine 已建立，可以接收 Token 回饋。" : response.data.message ?? "尚未建立 PAWPAW TrustLine。");
+      setTrustMessage(response.data.exists ? "PAWPAW TrustLine 已建立，可以接收 Token。" : response.data.message ?? "尚未建立 PAWPAW TrustLine。");
     } catch (error) {
-      setTrustMessage(error.response?.data?.message ?? "無法檢查 TrustLine 狀態。");
+      setTrustMessage(error.response?.data?.message ?? "無法讀取 TrustLine 狀態。");
     }
   };
 
@@ -41,7 +41,7 @@ export default function ProfilePage() {
     try {
       const response = await api.post("/wallet/trustline/request");
       setTrustPayload(response.data);
-      setTrustMessage("請用 Xaman App 掃描 QR Code 並簽署 TrustSet。");
+      setTrustMessage("請使用 Xaman App 掃描 QR Code 並簽署 TrustSet。");
     } catch (error) {
       setTrustMessage(error.response?.data?.message ?? "建立 TrustLine 請求失敗。");
     } finally {
@@ -59,7 +59,7 @@ export default function ProfilePage() {
       } else {
         setTrustLine(response.data.trustLine);
         setTrustPayload(null);
-        setTrustMessage(response.data.message ?? (response.data.trustLine?.exists ? "PAWPAW TrustLine 已建立成功。" : "簽名完成，正在等待 XRPL ledger 確認，請稍後再檢查。"));
+        setTrustMessage(response.data.message ?? (response.data.trustLine?.exists ? "PAWPAW TrustLine 已建立。" : "簽名完成，請稍後重新整理 ledger 狀態。"));
       }
     } catch (error) {
       setTrustMessage(error.response?.data?.message ?? "驗證 TrustLine 失敗。");
@@ -74,89 +74,90 @@ export default function ProfilePage() {
         <div className="panel overflow-hidden">
           <div className="warm-band p-6">
             <WalletCards className="text-leaf" size={34} />
-            <h1 className="mt-4 text-3xl font-black">個人中心</h1>
-            <p className="mt-2 text-[#4e5b52]">查看公益累積、錢包綁定、Token 與 NFT 回饋。</p>
+            <h1 className="mt-4 text-3xl font-black">會員中心</h1>
+            <p className="mt-2 text-[#4e5b52]">管理你的捐贈摘要、Xaman 錢包、TrustLine 與公益回饋。</p>
           </div>
           <div className="p-6">
-          <div className="mt-5 grid gap-2 text-sm">
-            <p><span className="text-[#637168]">姓名：</span>{user?.name}</p>
-            <p><span className="text-[#637168]">Email：</span>{user?.email}</p>
-            <p><span className="text-[#637168]">電話：</span>{user?.phone || "未填寫"}</p>
-            <p><span className="text-[#637168]">角色：</span>{user?.role}</p>
-          </div>
-
-          <form className="mt-6 grid gap-3" onSubmit={saveWallet}>
-            <label className="grid gap-2 text-sm font-semibold">
-              XRPL / Xaman 錢包地址
-              <input className="input" value={walletAddress} onChange={(event) => setWalletAddress(event.target.value)} placeholder="r..." />
-            </label>
-            <button className="btn-primary" type="submit">綁定錢包</button>
-          </form>
-
-          <div className="mt-6 rounded-md border border-[#eadfce] bg-[#fff8eb] p-4">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 font-black text-ink">
-                  <ShieldCheck className="text-leaf" size={19} />
-                  PAWPAW TrustLine
-                </div>
-                <p className="mt-2 text-sm leading-6 text-[#6c5c48]">
-                  建立 TrustLine 後，你的 Xaman 錢包才能接收 PAWPAW Token 回饋。
-                </p>
-              </div>
-              {trustLine?.exists ? (
-                <span className="inline-flex items-center gap-1 rounded-md bg-mint px-2.5 py-1 text-xs font-black text-leaf">
-                  <CheckCircle2 size={14} />
-                  已建立
-                </span>
-              ) : (
-                <span className="rounded-md bg-[#fff4d6] px-2.5 py-1 text-xs font-black text-[#8a5a00]">待建立</span>
-              )}
+            <div className="mt-1 grid gap-2 text-sm">
+              <p><span className="text-[#637168]">姓名：</span>{user?.name}</p>
+              <p><span className="text-[#637168]">Email：</span>{user?.email}</p>
+              <p><span className="text-[#637168]">電話：</span>{user?.phone || "未填寫"}</p>
+              <p><span className="text-[#637168]">角色：</span>{user?.role}</p>
             </div>
 
-            {trustMessage ? <p className="mt-3 text-sm font-semibold text-[#6c5c48]">{trustMessage}</p> : null}
+            <form className="mt-6 grid gap-3" onSubmit={saveWallet}>
+              <label className="grid gap-2 text-sm font-semibold">
+                XRPL / Xaman 錢包地址
+                <input className="input" value={walletAddress} onChange={(event) => setWalletAddress(event.target.value)} placeholder="r..." />
+              </label>
+              <button className="btn-primary" type="submit">儲存錢包地址</button>
+            </form>
 
-            {trustLine?.accountNotFound ? (
-              <div className="mt-3 rounded-md border border-[#f0c28f] bg-[#fff4d6] p-3 text-sm leading-6 text-[#7a5418]">
-                目前登入的錢包地址在 XRPL Testnet 還沒有啟用。請在 Xaman App 切換到 Testnet，並確認該帳戶已有測試 XRP，再回來建立 TrustLine。
-              </div>
-            ) : null}
-
-            {trustLine?.issuer ? (
-              <div className="mt-3 grid gap-2 rounded-md bg-white/70 p-3 text-xs text-[#637168]">
-                <p className="break-all">Issuer：{trustLine.issuer}</p>
-                <p>Currency：{trustLine.currency}</p>
-                {trustLine.chainCurrency ? <p className="break-all">XRPL Code：{trustLine.chainCurrency}</p> : null}
-                <p>Limit：{trustLine.limit}</p>
-              </div>
-            ) : null}
-
-            {trustPayload ? (
-              <div className="mt-4 grid gap-4 rounded-md border border-[#eadfce] bg-white/75 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
-                <img src={trustPayload.qrPng} alt="Xaman TrustLine QR Code" className="h-32 w-32 rounded-md border border-[#eadfce] bg-white object-cover" />
-                <div className="text-sm text-[#6c5c48]">
-                  <p className="font-black text-ink">請使用 Xaman App 掃描</p>
-                  <p className="mt-1 break-all text-xs">Payload：{trustPayload.uuid}</p>
-                  <button className="btn-primary mt-3" type="button" onClick={verifyTrustLine} disabled={trustLoading}>
-                    我已完成簽名
-                  </button>
+            <div className="mt-6 rounded-md border border-[#eadfce] bg-[#fff8eb] p-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="flex items-center gap-2 font-black text-ink">
+                    <ShieldCheck className="text-leaf" size={19} />
+                    PAWPAW TrustLine
+                  </div>
+                  <p className="mt-2 text-sm leading-6 text-[#6c5c48]">
+                    TrustLine 是 XRPL 接收自訂 Token 的必要設定，建立後 Xaman 錢包才能收到 PAWPAW。
+                  </p>
                 </div>
+                {trustLine?.exists ? (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-mint px-2.5 py-1 text-xs font-black text-leaf">
+                    <CheckCircle2 size={14} />
+                    已建立
+                  </span>
+                ) : (
+                  <span className="rounded-md bg-[#fff4d6] px-2.5 py-1 text-xs font-black text-[#8a5a00]">未建立</span>
+                )}
               </div>
-            ) : null}
 
-            <div className="mt-4 flex flex-wrap gap-2">
-              <button className="btn-secondary" type="button" onClick={loadTrustLineStatus} disabled={trustLoading}>
-                <RefreshCw size={17} />
-                檢查狀態
-              </button>
-              {!trustLine?.exists ? (
-                <button className="btn-primary" type="button" onClick={createTrustLine} disabled={trustLoading || !walletAddress}>
-                  <QrCode size={17} />
-                  建立 TrustLine
-                </button>
+              {trustMessage ? <p className="mt-3 text-sm font-semibold text-[#6c5c48]">{trustMessage}</p> : null}
+
+              {trustLine?.accountNotFound ? (
+                <div className="mt-3 rounded-md border border-[#f0c28f] bg-[#fff4d6] p-3 text-sm leading-6 text-[#7a5418]">
+                  目前登入的錢包地址尚未在 XRPL Testnet 啟用。請在 Xaman App 切換到 Testnet，並確認該帳戶已有測試 XRP。
+                </div>
               ) : null}
+
+              {trustLine?.issuer ? (
+                <div className="mt-3 grid gap-2 rounded-md bg-white/70 p-3 text-xs text-[#637168]">
+                  <p className="break-all">Issuer：{trustLine.issuer}</p>
+                  <p>Currency：{trustLine.currency}</p>
+                  {trustLine.chainCurrency ? <p className="break-all">XRPL Code：{trustLine.chainCurrency}</p> : null}
+                  <p>Limit：{trustLine.limit}</p>
+                  <p>Balance：{trustLine.balance}</p>
+                </div>
+              ) : null}
+
+              {trustPayload ? (
+                <div className="mt-4 grid gap-4 rounded-md border border-[#eadfce] bg-white/75 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
+                  <img src={trustPayload.qrPng} alt="Xaman TrustLine QR Code" className="h-32 w-32 rounded-md border border-[#eadfce] bg-white object-cover" />
+                  <div className="text-sm text-[#6c5c48]">
+                    <p className="font-black text-ink">請打開 Xaman App 掃描</p>
+                    <p className="mt-1 break-all text-xs">Payload：{trustPayload.uuid}</p>
+                    <button className="btn-primary mt-3" type="button" onClick={verifyTrustLine} disabled={trustLoading}>
+                      我已完成簽名
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              <div className="mt-4 flex flex-wrap gap-2">
+                <button className="btn-secondary" type="button" onClick={loadTrustLineStatus} disabled={trustLoading}>
+                  <RefreshCw size={17} />
+                  重新檢查
+                </button>
+                {!trustLine?.exists ? (
+                  <button className="btn-primary" type="button" onClick={createTrustLine} disabled={trustLoading || !walletAddress}>
+                    <QrCode size={17} />
+                    建立 TrustLine
+                  </button>
+                ) : null}
+              </div>
             </div>
-          </div>
           </div>
         </div>
 

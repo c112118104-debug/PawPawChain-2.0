@@ -40,7 +40,7 @@ export default function DonatePage() {
     } catch (error) {
       setResult({
         error: true,
-        message: error.response?.data?.message ?? "捐贈建立失敗，請確認錢包、TrustLine 與後端服務狀態。"
+        message: error.response?.data?.message ?? "捐贈建立失敗，請確認錢包、TrustLine 與 Web3 設定是否正確。"
       });
     } finally {
       setLoading(false);
@@ -57,7 +57,7 @@ export default function DonatePage() {
           </p>
           <h1 className="mt-4 text-3xl font-black">捐贈飼料</h1>
           <p className="mt-2 max-w-2xl leading-7 text-[#4e5b52]">
-            選擇品項、數量與收容所，系統會建立 IPFS 收據、XRPL 摘要紀錄，並發送 PAWPAW Token 或感謝 NFT。
+            選擇飼料品項、數量與收容所。完成後系統會建立 IPFS 收據、寫入 XRPL 摘要，並發送 PAWPAW Token 與感謝 NFT。
           </p>
         </div>
 
@@ -96,12 +96,12 @@ export default function DonatePage() {
               </label>
             )}
             <label className="grid gap-2 text-sm font-semibold md:col-span-2">
-              接收收容所
+              指定收容所
               <select className="input" value={shelterId} onChange={(event) => setShelterId(event.target.value)}>
                 <option value="">由平台分配</option>
                 {shelters.map((shelter) => (
                   <option key={shelter.id} value={shelter.id}>
-                    {shelter.name} · {shelter.city}
+                    {shelter.name} / {shelter.city}
                   </option>
                 ))}
               </select>
@@ -110,7 +110,7 @@ export default function DonatePage() {
 
           <button className="btn-primary mt-6 w-full sm:w-auto" type="submit" disabled={loading}>
             <HeartHandshake size={18} />
-            {loading ? "建立捐贈紀錄中" : "完成捐贈或模擬付款"}
+            {loading ? "建立捐贈中..." : "確認捐贈並建立鏈上紀錄"}
           </button>
         </div>
       </form>
@@ -122,8 +122,8 @@ export default function DonatePage() {
               <ReceiptText size={22} />
             </div>
             <div>
-              <h2 className="text-2xl font-black">捐贈確認</h2>
-              <p className="text-sm text-[#637168]">即時換算重量與回饋</p>
+              <h2 className="text-2xl font-black">捐贈摘要</h2>
+              <p className="text-sm text-[#637168]">送出前請確認內容</p>
             </div>
           </div>
 
@@ -133,7 +133,7 @@ export default function DonatePage() {
               <dd className="font-bold">{feedItem?.name}</dd>
             </div>
             <div className="flex justify-between gap-4 rounded-md bg-[#fff8eb] px-3 py-2">
-              <dt className="text-[#637168]">換算重量</dt>
+              <dt className="text-[#637168]">重量</dt>
               <dd className="font-bold">{weight} kg</dd>
             </div>
             <div className="flex justify-between gap-4 rounded-md bg-[#fff8eb] px-3 py-2">
@@ -144,20 +144,20 @@ export default function DonatePage() {
               <dt className="text-leaf">預估 Token</dt>
               <dd className="font-black text-leaf">{tokenAmount} PAWPAW</dd>
             </div>
-            <p className="text-xs leading-5 text-[#637168]">回饋規則：每 1 公斤飼料 = 10 PAWPAW；自訂金額以 NT$100 = 1 公斤換算。</p>
+            <p className="text-xs leading-5 text-[#637168]">目前規則：每 1 公斤飼料回饋 10 PAWPAW；自訂金額以 NT$100 約換算 1 公斤。</p>
           </dl>
         </div>
 
         <div className="panel warm-band p-6">
           <div className="flex items-center gap-2 text-sm font-bold text-coral">
             <ShieldCheck size={17} />
-            透明驗證流程
+            透明流程
           </div>
           <ol className="mt-4 grid gap-3 text-sm text-[#6c5c48]">
             <li className="flex gap-3"><span className="font-black text-ink">01</span> 建立捐贈紀錄與公開摘要</li>
             <li className="flex gap-3"><span className="font-black text-ink">02</span> 上傳 Metadata 到 Pinata/IPFS</li>
-            <li className="flex gap-3"><span className="font-black text-ink">03</span> 將 CID 與摘要寫入 XRPL</li>
-            <li className="flex gap-3"><span className="font-black text-ink">04</span> 發送 PAWPAW Token 與 NFT</li>
+            <li className="flex gap-3"><span className="font-black text-ink">03</span> 將摘要寫入 XRPL Testnet</li>
+            <li className="flex gap-3"><span className="font-black text-ink">04</span> 發送 PAWPAW Token 與感謝 NFT</li>
           </ol>
         </div>
 
@@ -165,30 +165,11 @@ export default function DonatePage() {
           <div className="panel border-leaf bg-mint p-5">
             <div className="flex items-center gap-2 font-black text-leaf">
               <Sparkles size={19} />
-              捐贈建立完成
+              捐贈建立成功
             </div>
             <p className="mt-3 break-all text-sm text-[#4e5b52]">捐贈編號：{result.donationNo}</p>
             <p className="mt-2 break-all text-sm text-[#4e5b52]">XRPL Hash：{result.xrplHash}</p>
             <p className="mt-2 break-all text-sm text-[#4e5b52]">IPFS：{result.metadataUri}</p>
-            {result.rewards?.some((reward) => reward.status !== "SENT") ? (
-              <p className="mt-3 rounded-md bg-white/70 px-3 py-2 text-sm font-semibold text-[#6c5c48]">
-                捐贈已完成，上鏈紀錄已建立；部分 Token / NFT 回饋尚待處理，請稍後到感謝 NFT 頁查看。
-              </p>
-            ) : null}
-            {result.rewards?.length ? (
-              <div className="mt-3 grid gap-2 text-xs">
-                {result.rewards.map((reward) => (
-                  <div key={reward.id} className="rounded-md bg-white/70 px-3 py-2 text-[#4e5b52]">
-                    <p className="font-black">
-                      {reward.type === "TOKEN" ? `PAWPAW Token ${reward.amount ?? ""}` : reward.nftName} · {reward.status}
-                    </p>
-                    {reward.tokenTxHash ? <p className="mt-1 break-all">Token Tx：{reward.tokenTxHash}</p> : null}
-                    {reward.nftTxHash ? <p className="mt-1 break-all">NFT Tx：{reward.nftTxHash}</p> : null}
-                    {reward.errorMessage ? <p className="mt-1 text-coral">原因：{reward.errorMessage}</p> : null}
-                  </div>
-                ))}
-              </div>
-            ) : null}
           </div>
         ) : null}
 

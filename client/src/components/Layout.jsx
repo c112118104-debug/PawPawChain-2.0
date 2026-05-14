@@ -1,14 +1,15 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Award, BarChart3, ClipboardList, HeartHandshake, Home, LogOut, ShieldCheck, Trophy, UserRound, WalletCards } from "lucide-react";
+import { Award, BarChart3, ClipboardList, HeartHandshake, Home, LogOut, SearchCheck, ShieldCheck, Trophy, UserRound, WalletCards } from "lucide-react";
 import { useAuthStore } from "../store/authStore";
 
 const baseNav = [
   { to: "/", label: "首頁", icon: Home },
   { to: "/donate", label: "捐贈飼料", icon: HeartHandshake },
-  { to: "/records", label: "透明紀錄", icon: ClipboardList },
+  { to: "/transparency", label: "透明紀錄", icon: SearchCheck },
+  { to: "/records", label: "我的紀錄", icon: ClipboardList },
   { to: "/nfts", label: "感謝 NFT", icon: Award },
   { to: "/leaderboard", label: "公益守護榜", icon: Trophy },
-  { to: "/profile", label: "個人中心", icon: WalletCards }
+  { to: "/profile", label: "會員中心", icon: WalletCards }
 ];
 
 function navClass({ isActive }) {
@@ -57,7 +58,7 @@ export default function Layout() {
             {user?.role === "ADMIN" ? (
               <NavLink to="/admin" className={navClass}>
                 <BarChart3 size={17} />
-                系統管理
+                系統後台
               </NavLink>
             ) : null}
           </nav>
