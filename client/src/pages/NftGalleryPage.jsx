@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Award, ExternalLink, HeartHandshake, Image, Sparkles } from "lucide-react";
+import { Award, CheckCircle2, ExternalLink, HeartHandshake, Image, QrCode, Sparkles, WalletCards } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
 
@@ -26,15 +26,32 @@ const badgeStyle = {
   }
 };
 
-function DonationBadge({ nft }) {
+function shortText(value, head = 12, tail = 8) {
+  if (!value) return "-";
+  if (value.length <= head + tail + 3) return value;
+  return `${value.slice(0, head)}...${value.slice(-tail)}`;
+}
+
+function claimLabel(status) {
+  if (status === "CLAIMED") return "已轉入 Xaman";
+  if (status === "WAITING_SIGNATURE") return "等待 Xaman 簽名";
+  if (status === "EXPIRED") return "簽名已過期";
+  if (status === "CANCELLED") return "已取消領取";
+  if (status === "PENDING") return "等待 NFT 鑄造";
+  return "可領取";
+}
+
+function DonationBadge({ nft, claimState, onRequestClaim, onVerifyClaim }) {
   const style = badgeStyle[nft.nftName] ?? badgeStyle["初心愛心徽章"];
   const donation = nft.donation;
-  const shortTxHash = nft.nftTxHash ? `${nft.nftTxHash.slice(0, 12)}...${nft.nftTxHash.slice(-8)}` : "-";
-  const shortCid = nft.metadataCid ? `${nft.metadataCid.slice(0, 14)}...${nft.metadataCid.slice(-6)}` : "-";
   const imageUrl = nft.imageGatewayUrl || nft.localPreviewUrl;
+  const isClaimed = nft.claimStatus === "CLAIMED";
+  const canRequestClaim = nft.status === "SENT" && !isClaimed;
+  const payload = claimState?.payload;
+  const busy = claimState?.loading;
 
   return (
-    <article className="panel card-hover flex h-full min-h-[560px] flex-col overflow-hidden">
+    <article className="panel card-hover flex h-full min-h-[650px] flex-col overflow-hidden">
       <div className={`relative bg-gradient-to-br ${style.accent} p-4`}>
         <div className="absolute right-4 top-4 rounded-md bg-white/65 px-2.5 py-1 text-xs font-black text-leaf shadow-sm backdrop-blur">
           NFT
@@ -61,7 +78,9 @@ function DonationBadge({ nft }) {
             <h3 className="text-xl font-black">{nft.nftName}</h3>
             <p className="mt-1 text-sm text-[#637168]">{donation?.donationNo ?? "Donation Certificate"}</p>
           </div>
-          <span className="rounded-md bg-mint px-2.5 py-1 text-xs font-black text-leaf">{nft.status}</span>
+          <span className={`rounded-md px-2.5 py-1 text-xs font-black ${isClaimed ? "bg-mint text-leaf" : "bg-[#fff4d6] text-[#8a5a00]"}`}>
+            {claimLabel(nft.claimStatus)}
+          </span>
         </div>
 
         <dl className="mt-4 grid gap-2 rounded-md border border-[#eadfce] bg-[#fffaf0] p-3 text-sm">
@@ -85,20 +104,64 @@ function DonationBadge({ nft }) {
 
         <div className="mt-4 grid gap-2 text-xs">
           <div className="rounded-md border border-[#eadfce] bg-white/80 px-3 py-2">
-            <p className="font-bold text-[#637168]">NFT Tx</p>
-            <p className="mt-1 font-mono text-ink">{shortTxHash}</p>
+            <p className="font-bold text-[#637168]">NFT Mint Tx</p>
+            <p className="mt-1 font-mono text-ink">{shortText(nft.nftTxHash)}</p>
           </div>
           <div className="rounded-md border border-[#eadfce] bg-white/80 px-3 py-2">
-            <p className="font-bold text-[#637168]">Metadata CID</p>
-            <p className="mt-1 font-mono text-ink">{shortCid}</p>
+            <p className="font-bold text-[#637168]">NFT Token ID</p>
+            <p className="mt-1 break-all font-mono text-ink">{shortText(nft.nftTokenId ?? nft.tokenId, 16, 10)}</p>
           </div>
+          {nft.nftAcceptTxHash ? (
+            <div className="rounded-md border border-[#eadfce] bg-white/80 px-3 py-2">
+              <p className="font-bold text-[#637168]">Xaman Claim Tx</p>
+              <p className="mt-1 font-mono text-ink">{shortText(nft.nftAcceptTxHash)}</p>
+            </div>
+          ) : null}
         </div>
 
-        <div className="mt-auto pt-4">
+        {payload ? (
+          <div className="mt-4 grid gap-4 rounded-md border border-[#eadfce] bg-white/75 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
+            <img src={payload.qrPng} alt="Xaman NFT Claim QR Code" className="h-32 w-32 rounded-md border border-[#eadfce] bg-white object-cover" />
+            <div className="text-sm text-[#6c5c48]">
+              <p className="font-black text-ink">請使用 Xaman App 掃描</p>
+              <p className="mt-1 break-all text-xs">Payload：{payload.uuid}</p>
+              <button className="btn-primary mt-3" type="button" onClick={() => onVerifyClaim(nft.id, payload.uuid)} disabled={busy}>
+                <CheckCircle2 size={17} />
+                我已完成簽名
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        {claimState?.message ? (
+          <p className={`mt-3 rounded-md px-3 py-2 text-sm font-semibold ${claimState.error ? "bg-[#ffe2d9] text-coral" : "bg-mint text-leaf"}`}>
+            {claimState.message}
+          </p>
+        ) : null}
+
+        <div className="mt-auto grid gap-2 pt-4">
+          {canRequestClaim ? (
+            <button className="btn-primary w-full" type="button" onClick={() => onRequestClaim(nft.id)} disabled={busy}>
+              <QrCode size={17} />
+              {busy ? "建立領取請求中..." : "領取到 Xaman 錢包"}
+            </button>
+          ) : null}
+          {isClaimed ? (
+            <div className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-mint px-4 py-2 text-sm font-black text-leaf">
+              <WalletCards size={17} />
+              已完成錢包領取
+            </div>
+          ) : null}
           {nft.nftTxHash ? (
             <a className="btn-secondary w-full" href={`https://testnet.xrpl.org/transactions/${nft.nftTxHash}`} target="_blank" rel="noreferrer">
               <ExternalLink size={17} />
-              查看 XRPL NFT 紀錄
+              查看 Mint 交易
+            </a>
+          ) : null}
+          {nft.nftAcceptTxHash ? (
+            <a className="btn-secondary w-full" href={`https://testnet.xrpl.org/transactions/${nft.nftAcceptTxHash}`} target="_blank" rel="noreferrer">
+              <ExternalLink size={17} />
+              查看領取交易
             </a>
           ) : null}
         </div>
@@ -110,15 +173,74 @@ function DonationBadge({ nft }) {
 export default function NftGalleryPage() {
   const [nfts, setNfts] = useState([]);
   const [tokens, setTokens] = useState([]);
+  const [claimStates, setClaimStates] = useState({});
+
+  const loadRewards = async () => {
+    const response = await api.get("/rewards/me");
+    setNfts(response.data.nfts);
+    setTokens(response.data.tokens);
+  };
 
   useEffect(() => {
-    api.get("/rewards/me").then((response) => {
-      setNfts(response.data.nfts);
-      setTokens(response.data.tokens);
-    });
+    loadRewards();
   }, []);
 
   const tokenTotal = useMemo(() => tokens.reduce((sum, token) => sum + (token.amount ?? 0), 0), [tokens]);
+
+  const updateClaimState = (id, patch) => {
+    setClaimStates((current) => ({
+      ...current,
+      [id]: {
+        ...(current[id] ?? {}),
+        ...patch
+      }
+    }));
+  };
+
+  const requestClaim = async (id) => {
+    updateClaimState(id, { loading: true, error: false, message: "" });
+    try {
+      const response = await api.post(`/rewards/${id}/nft-claim/request`);
+      if (response.data.alreadyClaimed) {
+        updateClaimState(id, { loading: false, error: false, message: "這張 NFT 已經領取完成。" });
+        await loadRewards();
+        return;
+      }
+      updateClaimState(id, {
+        loading: false,
+        error: false,
+        payload: response.data.payload,
+        message: "請使用 Xaman App 掃描 QR Code 並確認領取。"
+      });
+      await loadRewards();
+    } catch (error) {
+      updateClaimState(id, {
+        loading: false,
+        error: true,
+        message: error.response?.data?.message ?? "建立 NFT 領取請求失敗"
+      });
+    }
+  };
+
+  const verifyClaim = async (id, uuid) => {
+    updateClaimState(id, { loading: true, error: false, message: "" });
+    try {
+      const response = await api.post(`/rewards/${id}/nft-claim/verify`, { uuid });
+      updateClaimState(id, {
+        loading: false,
+        error: response.status === 202,
+        payload: response.status === 202 ? claimStates[id]?.payload : null,
+        message: response.data.message ?? "NFT 已轉入 Xaman 錢包"
+      });
+      await loadRewards();
+    } catch (error) {
+      updateClaimState(id, {
+        loading: false,
+        error: true,
+        message: error.response?.data?.message ?? "驗證 NFT 領取狀態失敗"
+      });
+    }
+  };
 
   return (
     <section className="section-shell py-10">
@@ -130,7 +252,7 @@ export default function NftGalleryPage() {
           </p>
           <h1 className="mt-4 text-3xl font-black">我的感謝 NFT</h1>
           <p className="mt-2 max-w-2xl leading-7 text-[#6c5c48]">
-            每一張徽章都對應一筆捐贈紀錄，保存捐贈編號、品項、重量、收容所與鏈上交易資訊，作為公益參與證明。
+            這裡顯示平台已為你鑄造的感謝 NFT。若想在 Xaman 錢包中看到 NFT，請按下「領取到 Xaman 錢包」並完成簽名。
           </p>
         </div>
         <div className="grid min-w-72 gap-3 sm:grid-cols-2">
@@ -148,7 +270,13 @@ export default function NftGalleryPage() {
       {nfts.length > 0 ? (
         <div className="mt-6 grid auto-rows-fr gap-5 md:grid-cols-2 xl:grid-cols-3">
           {nfts.map((nft) => (
-            <DonationBadge key={nft.id} nft={nft} />
+            <DonationBadge
+              key={nft.id}
+              nft={nft}
+              claimState={claimStates[nft.id]}
+              onRequestClaim={requestClaim}
+              onVerifyClaim={verifyClaim}
+            />
           ))}
         </div>
       ) : (

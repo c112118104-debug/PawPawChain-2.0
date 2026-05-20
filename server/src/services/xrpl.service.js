@@ -5,6 +5,20 @@ async function loadXrpl() {
   return import("xrpl");
 }
 
+function extractNftTokenIdFromMeta(meta) {
+  return meta?.nftoken_id ?? meta?.AffectedNodes
+    ?.map((node) => node.CreatedNode)
+    ?.find((node) => node?.LedgerEntryType === "NFTokenPage")
+    ?.NewFields?.NFTokens?.at(-1)?.NFToken?.NFTokenID;
+}
+
+function extractOfferIdFromMeta(meta) {
+  return meta?.AffectedNodes
+    ?.map((node) => node.CreatedNode)
+    ?.find((node) => node?.LedgerEntryType === "NFTokenOffer")
+    ?.LedgerIndex;
+}
+
 export async function getIssuerAddress() {
   if (!env.xrplIssuerSeed) return null;
   const xrpl = await loadXrpl();
@@ -193,10 +207,69 @@ export async function mintDonationNft({ destination, metadataUri }) {
 
     return {
       hash: result.result.hash,
-      tokenId: result.result.meta?.nftoken_id ?? result.result.meta?.AffectedNodes
-        ?.map((node) => node.CreatedNode)
-        ?.find((node) => node?.LedgerEntryType === "NFTokenPage")
-        ?.NewFields?.NFTokens?.at(-1)?.NFToken?.NFTokenID
+      tokenId: extractNftTokenIdFromMeta(result.result.meta)
+    };
+  } finally {
+    await client.disconnect();
+  }
+}
+
+export async function resolveMintedNftTokenId(txHash) {
+  if (!txHash) return null;
+  if (env.demoMode || txHash.includes("DEMO")) return `0008DEMO${Date.now()}`;
+
+  const xrpl = await loadXrpl();
+  const client = new xrpl.Client(env.xrplNetwork);
+  await client.connect();
+
+  try {
+    const response = await client.request({
+      command: "tx",
+      transaction: txHash,
+      binary: false
+    });
+    return extractNftTokenIdFromMeta(response.result.meta);
+  } finally {
+    await client.disconnect();
+  }
+}
+
+export async function createNftSellOffer({ tokenId, destination }) {
+  if (!tokenId) {
+    throw new Error("缺少 NFT Token ID，無法建立領取 Offer");
+  }
+
+  if (env.demoMode || !env.xrplIssuerSeed) {
+    return {
+      hash: `NFTOFFER${Date.now().toString(16).toUpperCase()}DEMO`,
+      offerId: `NFTSELL${Date.now().toString(16).toUpperCase()}DEMO`,
+      tokenId,
+      destination
+    };
+  }
+
+  const xrpl = await loadXrpl();
+  const client = new xrpl.Client(env.xrplNetwork);
+  await client.connect();
+
+  try {
+    const issuer = xrpl.Wallet.fromSeed(env.xrplIssuerSeed);
+    const prepared = await client.autofill({
+      TransactionType: "NFTokenCreateOffer",
+      Account: issuer.address,
+      NFTokenID: tokenId,
+      Amount: "0",
+      Flags: 1,
+      Destination: destination
+    });
+    const signed = issuer.sign(prepared);
+    const result = await client.submitAndWait(signed.tx_blob);
+
+    return {
+      hash: result.result.hash,
+      offerId: extractOfferIdFromMeta(result.result.meta),
+      tokenId,
+      destination
     };
   } finally {
     await client.disconnect();

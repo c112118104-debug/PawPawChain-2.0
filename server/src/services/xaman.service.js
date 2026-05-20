@@ -10,21 +10,27 @@ function getForceNetwork() {
   return undefined;
 }
 
+function demoPayload(prefix, extra = {}) {
+  const payloadId = nanoid();
+  const payload = {
+    uuid: payloadId,
+    qrPng: `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${prefix}-${payloadId}`,
+    websocketStatus: "demo-approved",
+    next: {
+      always: "https://xumm.app/sign/demo"
+    },
+    createdAt: new Date().toISOString(),
+    ...extra
+  };
+  xamanPayloads.set(payloadId, payload);
+  return payload;
+}
+
 export async function createSignInPayload() {
   if (env.demoMode || !env.xamanApiKey || !env.xamanApiSecret) {
-    const payloadId = nanoid();
-    const payload = {
-      uuid: payloadId,
-      qrPng: `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=pawpawchain-demo-${payloadId}`,
-      websocketStatus: "demo-approved",
-      next: {
-        always: "https://xumm.app/sign/demo"
-      },
-      createdAt: new Date().toISOString(),
-      account: `rDemo${payloadId.replaceAll("-", "").slice(0, 22)}`
-    };
-    xamanPayloads.set(payloadId, payload);
-    return payload;
+    return demoPayload("pawpawchain-demo", {
+      account: `rDemo${nanoid().replaceAll("-", "").slice(0, 22)}`
+    });
   }
 
   const response = await axios.post(
@@ -69,20 +75,10 @@ function mapPayloadResponse(data) {
 
 export async function createTrustLinePayload({ account, issuerAddress, currency, limit = "1000000" }) {
   if (env.demoMode || !env.xamanApiKey || !env.xamanApiSecret) {
-    const payloadId = nanoid();
-    const payload = {
-      uuid: payloadId,
-      qrPng: `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=pawpawchain-trustline-demo-${payloadId}`,
-      websocketStatus: "demo-approved",
-      next: {
-        always: "https://xumm.app/sign/demo"
-      },
-      createdAt: new Date().toISOString(),
+    return demoPayload("pawpawchain-trustline-demo", {
       account,
       txid: `TRUSTLINE${Date.now().toString(16).toUpperCase()}DEMO`
-    };
-    xamanPayloads.set(payloadId, payload);
-    return payload;
+    });
   }
 
   const response = await axios.post(
@@ -124,6 +120,48 @@ export async function createTrustLinePayload({ account, issuerAddress, currency,
   };
 }
 
+export async function createNftAcceptOfferPayload({ offerId, account }) {
+  if (env.demoMode || !env.xamanApiKey || !env.xamanApiSecret) {
+    return demoPayload("pawpawchain-nft-accept-demo", {
+      account,
+      txid: `NFTACCEPT${Date.now().toString(16).toUpperCase()}DEMO`
+    });
+  }
+
+  const response = await axios.post(
+    "https://xumm.app/api/v1/platform/payload",
+    {
+      txjson: {
+        TransactionType: "NFTokenAcceptOffer",
+        NFTokenSellOffer: offerId
+      },
+      options: {
+        submit: true,
+        expire: 10,
+        force_network: getForceNetwork()
+      },
+      custom_meta: {
+        identifier: "pawpawchain-nft-claim",
+        instruction: "領取 PawPawChain 感謝 NFT 到你的 Xaman 錢包。"
+      }
+    },
+    {
+      headers: {
+        "X-API-Key": env.xamanApiKey,
+        "X-API-Secret": env.xamanApiSecret
+      }
+    }
+  );
+
+  return {
+    uuid: response.data.uuid,
+    qrPng: response.data.refs.qr_png,
+    websocketStatus: response.data.refs.websocket_status,
+    next: response.data.next,
+    createdAt: new Date().toISOString()
+  };
+}
+
 export async function resolveXamanPayload(uuid) {
   if (env.demoMode || !env.xamanApiKey || !env.xamanApiSecret) {
     const payload = xamanPayloads.get(uuid);
@@ -131,7 +169,8 @@ export async function resolveXamanPayload(uuid) {
     return {
       signed: true,
       account: payload.account,
-      txid: payload.txid
+      txid: payload.txid,
+      dispatchedResult: "tesSUCCESS"
     };
   }
 
