@@ -11,70 +11,70 @@ const runtimeStatePath = path.resolve(__dirname, "../../data/runtime-state.json"
 
 export const statusLabels = {
   PENDING: "待確認",
-  DONATED: "已完成捐贈",
-  PROCESSING: "處理中",
+  DONATED: "捐贈成立",
+  PROCESSING: "整理中",
   SHIPPING: "配送中",
   DELIVERED: "已送達",
   ON_CHAIN: "已上鏈",
-  REWARDED: "已發送憑證"
+  REWARDED: "已發放獎勵"
 };
 
 export const feedItems = [
   {
     id: "feed-dog-1",
-    name: "狗飼料 1 公斤",
+    name: "犬用飼料 1 kg",
     category: "dog_food",
     weightKg: 1,
     unitPrice: 100,
-    description: "適合小額支持，快速補充基本飼料。"
+    description: "適合單次小額捐贈，補上收容所每日基礎用量。"
   },
   {
     id: "feed-dog-5",
-    name: "狗飼料 5 公斤",
+    name: "犬用飼料 5 kg",
     category: "dog_food",
     weightKg: 5,
     unitPrice: 480,
-    description: "一般捐贈份量，能支援一段時間的日常餵養。"
+    description: "一週份量的實用補給，適合穩定支持中小型犬區。"
   },
   {
     id: "feed-dog-10",
-    name: "狗飼料 10 公斤",
+    name: "犬用飼料 10 kg",
     category: "dog_food",
     weightKg: 10,
     unitPrice: 900,
-    description: "大額補給，適合支援收容所集中配送。"
+    description: "大包裝補給方案，能協助收容所快速補足庫存。"
   },
   {
     id: "feed-cat-1",
-    name: "貓飼料 1 公斤",
+    name: "貓用飼料 1 kg",
     category: "cat_food",
     weightKg: 1,
     unitPrice: 120,
-    description: "小額貓糧補給，適合第一次參與捐贈。"
+    description: "適合初次捐贈，讓貓舍獲得即時補給。"
   },
   {
     id: "feed-cat-5",
-    name: "貓飼料 5 公斤",
+    name: "貓用飼料 5 kg",
     category: "cat_food",
     weightKg: 5,
     unitPrice: 560,
-    description: "穩定支援貓咪照護與中途安置需求。"
+    description: "兼顧份量與彈性，支援多貓環境的日常需求。"
   },
   {
     id: "feed-cat-10",
-    name: "貓飼料 10 公斤",
+    name: "貓用飼料 10 kg",
     category: "cat_food",
     weightKg: 10,
     unitPrice: 1050,
-    description: "大份量貓糧，可協助多貓收容單位補足庫存。"
+    description: "大型補給方案，適合長期支持合作收容所。"
   },
   {
     id: "feed-can",
-    name: "罐頭組合",
+    name: "濕食罐頭組",
     category: "canned_food",
     weightKg: 3,
     unitPrice: 650,
-    description: "犬貓皆可使用，適合搭配乾糧補充營養。"
+    description: "補充高適口性濕食，照顧幼齡、年長或恢復期動物。"
   },
   {
     id: "feed-custom",
@@ -82,7 +82,7 @@ export const feedItems = [
     category: "custom",
     weightKg: 1,
     unitPrice: 100,
-    description: "由平台依金額換算可採購的飼料重量。"
+    description: "由平台依金額轉換為等值物資，彈性支援當前缺口。"
   }
 ];
 
@@ -90,34 +90,34 @@ export const shelters = [
   {
     id: "shelter-ks-001",
     code: "SHELTER001",
-    name: "高雄浪浪之家",
+    name: "高雄暖爪中途之家",
     city: "高雄市",
     address: "高雄市前鎮區公益路 18 號",
-    contactName: "林主任",
+    contactName: "林小姐",
     phone: "07-123-4567",
-    description: "長期照護犬貓與協助送養的在地收容單位。",
+    description: "照顧犬貓中途、醫療復原與送養媒合，長期需要乾糧與濕食補給。",
     isActive: true
   },
   {
     id: "shelter-tn-002",
     code: "SHELTER002",
-    name: "台南暖窩中途",
+    name: "台南浪浪補給站",
     city: "台南市",
-    address: "台南市東區希望街 22 號",
-    contactName: "吳小姐",
+    address: "台南市東區友善二街 22 號",
+    contactName: "陳先生",
     phone: "06-222-7788",
-    description: "以中途安置、醫療照護與認養媒合為主。",
+    description: "以街貓犬餵養與結紮回置支援為主，物資消耗穩定。",
     isActive: true
   },
   {
     id: "shelter-pt-003",
     code: "SHELTER003",
-    name: "屏東毛孩補給站",
+    name: "屏東小太陽動物之家",
     city: "屏東縣",
-    address: "屏東縣屏東市和平路 9 號",
-    contactName: "陳先生",
+    address: "屏東縣屏東市希望路 9 號",
+    contactName: "王小姐",
     phone: "08-888-0188",
-    description: "協助偏鄉餵養與流浪犬貓結紮照護。",
+    description: "照護偏鄉救援犬貓，協助醫療、安置與送養追蹤。",
     isActive: true
   }
 ];
@@ -129,7 +129,7 @@ export const users = [
     id: "user-demo",
     email: "user@pawpaw.test",
     passwordHash,
-    name: "王小愛",
+    name: "愛心捐贈者",
     phone: "0912-345-678",
     role: "USER",
     walletAddress: "rDemoUserPawPawChainXRPLTestnet",
@@ -139,7 +139,7 @@ export const users = [
     id: "shelter-admin-demo",
     email: "shelter@pawpaw.test",
     passwordHash,
-    name: "高雄浪浪之家管理員",
+    name: "高雄暖爪後台管理員",
     phone: "0922-345-678",
     role: "SHELTER_ADMIN",
     shelterId: "shelter-ks-001",
@@ -150,7 +150,7 @@ export const users = [
     id: "admin-demo",
     email: "admin@pawpaw.test",
     passwordHash,
-    name: "系統管理員",
+    name: "平台管理員",
     phone: "0932-345-678",
     role: "ADMIN",
     walletAddress: null,
@@ -174,7 +174,7 @@ export const donations = [
     xrplHash: "A7F29C0DEMOXRPLHASH001",
     recordHash: "rec_a1d7e9b21d",
     receiptPhotoUrl: "https://images.unsplash.com/photo-1450778869180-41d0601e046e?auto=format&fit=crop&w=900&q=80",
-    shelterNote: "已收到貓飼料並完成入庫，會優先提供給幼貓照護區。",
+    shelterNote: "已收到飼料並完成入庫，會優先提供給幼貓照護區。",
     createdAt: new Date(now.getTime() - 86400000 * 3).toISOString(),
     updatedAt: new Date(now.getTime() - 86400000 * 2).toISOString()
   },

@@ -18,7 +18,7 @@ export const useAuthStore = create((set, get) => ({
       get().setSession(response.data);
       return response.data;
     } catch (error) {
-      const message = error.response?.data?.message ?? "登入失敗";
+      const message = error.response?.data?.message ?? "登入失敗，請確認帳號與密碼。";
       set({ error: message });
       throw new Error(message);
     } finally {
@@ -32,7 +32,7 @@ export const useAuthStore = create((set, get) => ({
       get().setSession(response.data);
       return response.data;
     } catch (error) {
-      const message = error.response?.data?.message ?? "註冊失敗";
+      const message = error.response?.data?.message ?? "註冊失敗，請稍後再試。";
       set({ error: message });
       throw new Error(message);
     } finally {
@@ -47,7 +47,7 @@ export const useAuthStore = create((set, get) => ({
       get().setSession(verified.data);
       return { payload: payload.data, session: verified.data };
     } catch (error) {
-      const message = error.response?.data?.message ?? "Xaman 登入失敗";
+      const message = error.response?.data?.message ?? "Xaman 登入失敗。";
       set({ error: message });
       throw new Error(message);
     } finally {

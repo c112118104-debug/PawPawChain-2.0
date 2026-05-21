@@ -57,7 +57,7 @@ app.use((error, _req, res, _next) => {
   }
 
   res.status(error.status ?? 500).json({
-    message: error.message ?? "伺服器發生未預期錯誤"
+    message: error.message ?? "伺服器發生未預期錯誤。"
   });
 });
 

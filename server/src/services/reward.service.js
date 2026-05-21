@@ -27,7 +27,7 @@ export async function issueRewards({ user, donation, feedItem, shelter, userTota
       amount: tokenAmount
     });
   } catch (error) {
-    tokenError = error.response?.data?.message ?? error.message ?? "Token 發送失敗";
+    tokenError = error.response?.data?.message ?? error.message ?? "Token 發放失敗。";
   }
 
   const badgeName = resolveBadgeName(userTotalWeightKg);
@@ -36,14 +36,14 @@ export async function issueRewards({ user, donation, feedItem, shelter, userTota
   const pinnedBadgeImage = await pinLocalFileToIpfs(badgeImagePath, badgeConfig.imageFile);
   const nftMetadata = {
     name: `PawPawChain Donation Badge - ${badgeName} #${donation.donationNo}`,
-    description: "感謝您捐贈飼料給流浪動物，這張 NFT 是您的公益參與證明。",
+    description: "PawPawChain 捐贈徽章，記錄捐贈者對浪浪飼料補給的支持。",
     image: pinnedBadgeImage.uri,
     attributes: [
       { trait_type: "Badge Level", value: badgeName },
       { trait_type: "Donation ID", value: donation.donationNo },
       { trait_type: "Donation Type", value: feedItem.category },
       { trait_type: "Quantity", value: `${donation.totalWeightKg}kg` },
-      { trait_type: "Shelter", value: shelter?.name ?? "平台分配" },
+      { trait_type: "Shelter", value: shelter?.name ?? "自動分配" },
       { trait_type: "Donation Date", value: donation.createdAt.slice(0, 10) }
     ]
   };
@@ -57,7 +57,7 @@ export async function issueRewards({ user, donation, feedItem, shelter, userTota
       metadataUri: pinnedNft.uri
     });
   } catch (error) {
-    nftError = error.response?.data?.message ?? error.message ?? "NFT 鑄造失敗";
+    nftError = error.response?.data?.message ?? error.message ?? "NFT 鑄造失敗。";
   }
 
   const tokenReward = {
@@ -109,7 +109,7 @@ export async function issueRewards({ user, donation, feedItem, shelter, userTota
 export async function retryReward(rewardId) {
   const reward = rewards.find((item) => item.id === rewardId);
   if (!reward) {
-    const error = new Error("找不到獎勵紀錄");
+    const error = new Error("找不到獎勵紀錄。");
     error.status = 404;
     throw error;
   }
@@ -118,7 +118,7 @@ export async function retryReward(rewardId) {
   const donation = donations.find((item) => item.id === reward.donationId);
 
   if (!donation || !user) {
-    const error = new Error("找不到獎勵對應的捐贈或會員");
+    const error = new Error("找不到獎勵對應的捐贈或使用者。");
     error.status = 404;
     throw error;
   }
@@ -135,7 +135,7 @@ export async function retryReward(rewardId) {
     if (reward.type === "NFT") {
       const metadataUri = reward.metadataCid ? `ipfs://${reward.metadataCid}` : reward.metadataUri;
       if (!metadataUri) {
-        throw new Error("NFT 缺少 Metadata URI");
+        throw new Error("NFT 缺少 Metadata URI。");
       }
 
       const nftResult = await mintDonationNft({
@@ -155,7 +155,7 @@ export async function retryReward(rewardId) {
     return reward;
   } catch (error) {
     reward.status = "PENDING";
-    reward.errorMessage = error.response?.data?.message ?? error.message ?? "獎勵重試失敗";
+    reward.errorMessage = error.response?.data?.message ?? error.message ?? "重試獎勵發放失敗。";
     reward.retriedAt = new Date().toISOString();
     saveRuntimeState();
     throw error;
@@ -165,19 +165,19 @@ export async function retryReward(rewardId) {
 export async function createNftClaimRequest({ rewardId, user }) {
   const reward = rewards.find((item) => item.id === rewardId);
   if (!reward || reward.type !== "NFT") {
-    const error = new Error("找不到 NFT 獎勵紀錄");
+    const error = new Error("找不到 NFT 獎勵紀錄。");
     error.status = 404;
     throw error;
   }
 
   if (reward.userId !== user.id && user.role !== "ADMIN") {
-    const error = new Error("沒有權限領取這張 NFT");
+    const error = new Error("沒有權限領取這枚 NFT。");
     error.status = 403;
     throw error;
   }
 
   if (!user.walletAddress) {
-    const error = new Error("請先使用 Xaman 登入或綁定 XRPL 錢包地址");
+    const error = new Error("請先使用 Xaman 登入或綁定 XRPL 錢包地址。");
     error.status = 400;
     throw error;
   }
@@ -194,7 +194,7 @@ export async function createNftClaimRequest({ rewardId, user }) {
   }
 
   if (!tokenId) {
-    const error = new Error("這筆 NFT 尚未取得 Token ID，請先重試 NFT 鑄造或確認鏈上交易");
+    const error = new Error("這枚 NFT 尚未取得 Token ID，請先確認鑄造交易。");
     error.status = 400;
     throw error;
   }
@@ -205,7 +205,7 @@ export async function createNftClaimRequest({ rewardId, user }) {
   });
 
   if (!offer.offerId) {
-    const error = new Error("NFT Offer 建立成功但未取得 Offer ID，請稍後重試");
+    const error = new Error("NFT Offer 建立成功但未取得 Offer ID，請稍後再試。");
     error.status = 500;
     throw error;
   }
@@ -231,47 +231,47 @@ export async function createNftClaimRequest({ rewardId, user }) {
 export async function verifyNftClaimRequest({ rewardId, user, uuid }) {
   const reward = rewards.find((item) => item.id === rewardId);
   if (!reward || reward.type !== "NFT") {
-    const error = new Error("找不到 NFT 獎勵紀錄");
+    const error = new Error("找不到 NFT 獎勵紀錄。");
     error.status = 404;
     throw error;
   }
 
   if (reward.userId !== user.id && user.role !== "ADMIN") {
-    const error = new Error("沒有權限驗證這張 NFT");
+    const error = new Error("沒有權限驗證這枚 NFT。");
     error.status = 403;
     throw error;
   }
 
   const payloadUuid = uuid ?? reward.nftAcceptPayloadUuid;
   if (!payloadUuid) {
-    const error = new Error("尚未建立 Xaman NFT 領取簽名請求");
+    const error = new Error("尚未建立 Xaman NFT 領取請求。");
     error.status = 400;
     throw error;
   }
 
   const payload = await resolveXamanPayload(payloadUuid);
   if (!payload) {
-    const error = new Error("找不到 Xaman payload");
+    const error = new Error("找不到 Xaman payload。");
     error.status = 404;
     throw error;
   }
 
   if (payload.cancelled) {
     reward.claimStatus = "CANCELLED";
-    reward.errorMessage = "使用者取消 NFT 領取簽名";
+    reward.errorMessage = "使用者取消 NFT 領取簽署。";
     saveRuntimeState();
     return { reward, signed: false, message: reward.errorMessage };
   }
 
   if (payload.expired) {
     reward.claimStatus = "EXPIRED";
-    reward.errorMessage = "Xaman NFT 領取簽名已過期";
+    reward.errorMessage = "Xaman NFT 領取簽署已過期。";
     saveRuntimeState();
     return { reward, signed: false, message: reward.errorMessage };
   }
 
   if (!payload.signed) {
-    return { reward, signed: false, message: "尚未完成 Xaman 簽名" };
+    return { reward, signed: false, message: "尚未完成 Xaman 簽署。" };
   }
 
   reward.nftAcceptTxHash = payload.txid;
@@ -285,6 +285,6 @@ export async function verifyNftClaimRequest({ rewardId, user, uuid }) {
     signed: true,
     txid: payload.txid,
     dispatchedResult: payload.dispatchedResult,
-    message: "NFT 已轉入 Xaman 錢包"
+    message: "NFT 已領取到 Xaman 錢包。"
   };
 }

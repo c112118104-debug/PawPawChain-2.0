@@ -1,20 +1,32 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Award, BarChart3, ClipboardList, HeartHandshake, Home, LogOut, SearchCheck, ShieldCheck, Trophy, UserRound, WalletCards } from "lucide-react";
+import {
+  Award,
+  BarChart3,
+  ClipboardList,
+  HeartHandshake,
+  Home,
+  LogOut,
+  SearchCheck,
+  ShieldCheck,
+  Trophy,
+  UserRound,
+  WalletCards
+} from "lucide-react";
 import { useAuthStore } from "../store/authStore";
 
 const baseNav = [
   { to: "/", label: "首頁", icon: Home },
-  { to: "/donate", label: "捐贈飼料", icon: HeartHandshake },
-  { to: "/transparency", label: "透明紀錄", icon: SearchCheck },
+  { to: "/donate", label: "立即捐贈", icon: HeartHandshake },
+  { to: "/transparency", label: "透明帳本", icon: SearchCheck },
   { to: "/records", label: "我的紀錄", icon: ClipboardList },
-  { to: "/nfts", label: "感謝 NFT", icon: Award },
-  { to: "/leaderboard", label: "公益守護榜", icon: Trophy },
-  { to: "/profile", label: "會員中心", icon: WalletCards }
+  { to: "/nfts", label: "NFT 徽章", icon: Award },
+  { to: "/leaderboard", label: "公益排行", icon: Trophy },
+  { to: "/profile", label: "錢包中心", icon: WalletCards }
 ];
 
 function navClass({ isActive }) {
   return [
-    "inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-semibold transition",
+    "inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-bold transition",
     isActive ? "bg-ink text-white shadow-sm" : "text-[#4e5b52] hover:bg-white hover:text-leaf"
   ].join(" ");
 }
@@ -30,7 +42,7 @@ export default function Layout() {
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-[#eadfce] bg-[#fff8eb]/88 shadow-sm backdrop-blur-xl">
+      <header className="sticky top-0 z-30 border-b border-[#e5ded0] bg-[#fffaf0]/90 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 xl:flex-row xl:items-center xl:justify-between">
           <Link to="/" className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-md bg-ink text-white shadow-[0_10px_24px_rgba(23,32,26,0.22)]">
@@ -38,11 +50,11 @@ export default function Layout() {
             </div>
             <div>
               <p className="text-xl font-black leading-tight">PawPawChain</p>
-              <p className="text-xs font-semibold text-[#637168]">浪浪飼料捐贈平台</p>
+              <p className="text-xs font-bold text-[#637168]">浪浪飼料捐贈與鏈上憑證平台</p>
             </div>
           </Link>
 
-          <nav className="flex flex-wrap items-center gap-2 rounded-md border border-[#eadfce] bg-white/55 p-1 shadow-sm">
+          <nav className="flex flex-wrap items-center gap-2 rounded-md border border-[#eadfce] bg-white/60 p-1 shadow-sm">
             {baseNav.map((item) => (
               <NavLink key={item.to} to={item.to} className={navClass}>
                 <item.icon size={17} />
@@ -58,7 +70,7 @@ export default function Layout() {
             {user?.role === "ADMIN" ? (
               <NavLink to="/admin" className={navClass}>
                 <BarChart3 size={17} />
-                系統後台
+                管理儀表板
               </NavLink>
             ) : null}
           </nav>
@@ -67,7 +79,7 @@ export default function Layout() {
             {user ? (
               <>
                 <div className="hidden text-right text-sm sm:block">
-                  <p className="font-semibold">{user.name}</p>
+                  <p className="font-bold">{user.name}</p>
                   <p className="text-xs text-[#637168]">{user.role}</p>
                 </div>
                 <button className="btn-secondary" type="button" onClick={handleLogout} title="登出">

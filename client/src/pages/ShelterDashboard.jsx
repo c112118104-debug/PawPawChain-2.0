@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
-import { Camera, Save } from "lucide-react";
+import { Camera, ClipboardList, Save } from "lucide-react";
+import PageHero from "../components/PageHero";
 import StatusBadge from "../components/StatusBadge";
 import { api } from "../lib/api";
 
 const statuses = [
   ["PENDING", "待確認"],
-  ["DONATED", "已完成捐贈"],
-  ["PROCESSING", "處理中"],
+  ["DONATED", "捐贈成立"],
+  ["PROCESSING", "整理中"],
   ["SHIPPING", "配送中"],
   ["DELIVERED", "已送達"],
   ["ON_CHAIN", "已上鏈"],
-  ["REWARDED", "已發送憑證"]
+  ["REWARDED", "已發放獎勵"]
 ];
 
 export default function ShelterDashboard() {
@@ -40,55 +41,60 @@ export default function ShelterDashboard() {
   };
 
   return (
-    <section className="section-shell py-10">
-      <div className="panel warm-band p-6">
-        <h1 className="text-3xl font-black">收容所後台</h1>
-        <p className="mt-2 max-w-2xl leading-7 text-[#4e5b52]">查看收到的捐贈訂單、更新狀態、上傳收貨照片與填寫收貨備註。</p>
-      </div>
+    <>
+      <PageHero
+        eyebrow="Shelter Console"
+        icon={ClipboardList}
+        title="收容所後台"
+        description="更新物資整理、配送與簽收狀態，讓捐贈者能看見每一步進度。"
+      />
 
-      <div className="mt-6 grid gap-4">
-        {donations.map((donation) => (
-          <article key={donation.id} className="panel card-hover p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-xl font-bold">{donation.donationNo}</h2>
-                  <StatusBadge status={donation.status} label={donation.statusLabel} />
+      <section className="section-shell py-10">
+        <div className="grid gap-4">
+          {donations.map((donation) => (
+            <article key={donation.id} className="panel card-hover p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-xl font-black">{donation.donationNo}</h2>
+                    <StatusBadge status={donation.status} label={donation.statusLabel} />
+                  </div>
+                  <p className="mt-2 text-sm text-[#637168]">
+                    {donation.feedItem?.name} / {donation.totalWeightKg} kg / 捐贈者：{donation.user?.name}
+                  </p>
                 </div>
-                <p className="mt-2 text-sm text-[#637168]">
-                  {donation.feedItem?.name} · {donation.totalWeightKg} kg · 捐贈者 {donation.user?.name}
-                </p>
+                <select className="input max-w-56" value={donation.status} onChange={(event) => updateStatus(donation, event.target.value)}>
+                  {statuses.map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
               </div>
-              <select className="input max-w-56" value={donation.status} onChange={(event) => updateStatus(donation, event.target.value)}>
-                {statuses.map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-            </div>
 
-            <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto_auto] md:items-end">
-              <label className="grid gap-2 text-sm font-semibold">
-                收貨備註
-                <input
-                  className="input"
-                  value={notes[donation.id] ?? donation.shelterNote ?? ""}
-                  onChange={(event) => setNotes({ ...notes, [donation.id]: event.target.value })}
-                  placeholder="例如：已收到並完成入庫"
-                />
-              </label>
-              <button className="btn-secondary" type="button" onClick={() => updateStatus(donation, donation.status)}>
-                <Save size={17} />
-                儲存備註
-              </button>
-              <label className="btn-primary cursor-pointer">
-                <Camera size={17} />
-                上傳照片
-                <input className="sr-only" type="file" accept="image/*" onChange={(event) => event.target.files?.[0] && uploadPhoto(donation, event.target.files[0])} />
-              </label>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
+              <div className="mt-4 grid gap-3 md:grid-cols-[1fr_auto_auto] md:items-end">
+                <label className="grid gap-2 text-sm font-bold">
+                  收容所備註
+                  <input
+                    className="input"
+                    value={notes[donation.id] ?? donation.shelterNote ?? ""}
+                    onChange={(event) => setNotes({ ...notes, [donation.id]: event.target.value })}
+                    placeholder="例如：已完成簽收並入庫"
+                  />
+                </label>
+                <button className="btn-secondary" type="button" onClick={() => updateStatus(donation, donation.status)}>
+                  <Save size={17} />
+                  儲存備註
+                </button>
+                <label className="btn-primary cursor-pointer">
+                  <Camera size={17} />
+                  上傳照片
+                  <input className="sr-only" type="file" accept="image/*" onChange={(event) => event.target.files?.[0] && uploadPhoto(donation, event.target.files[0])} />
+                </label>
+              </div>
+            </article>
+          ))}
+          {donations.length === 0 ? <div className="panel p-8 text-center text-[#637168]">目前沒有需要處理的捐贈紀錄。</div> : null}
+        </div>
+      </section>
+    </>
   );
 }

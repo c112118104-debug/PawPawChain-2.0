@@ -32,12 +32,12 @@ rewardsRouter.post("/:id/retry", requireAuth, async (req, res, next) => {
   try {
     const reward = rewards.find((item) => item.id === req.params.id);
     if (!reward) {
-      return res.status(404).json({ message: "找不到獎勵紀錄" });
+      return res.status(404).json({ message: "找不到獎勵紀錄。" });
     }
 
     const isOwner = reward.userId === req.user.id;
     if (!isOwner && req.user.role !== "ADMIN") {
-      return res.status(403).json({ message: "沒有權限操作此獎勵" });
+      return res.status(403).json({ message: "沒有權限重試這筆獎勵。" });
     }
 
     const updatedReward = await retryReward(req.params.id);
