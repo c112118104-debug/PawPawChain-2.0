@@ -11,6 +11,10 @@ client/   React + Vite + Tailwind CSS + React Router + Axios + Zustand + Rechart
 server/   Node.js + Express + JWT + Multer + Prisma schema + XRPL/Xaman/Pinata service
 ```
 
+## 環境設定若不會，可以參考hackmd教學
+https://hackmd.io/@IM-Xiang/B1Ujxj21fx/edit
+
+
 ## 快速啟動
 
 ```bash
