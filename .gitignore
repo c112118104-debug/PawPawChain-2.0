@@ -11,3 +11,4 @@ uploads/*
 server/prisma/dev.db
 server/generated
 server/data/runtime-state.json
+.codex/

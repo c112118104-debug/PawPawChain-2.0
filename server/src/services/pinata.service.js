@@ -22,7 +22,8 @@ export async function pinJsonToIpfs(payload, name = "pawpawchain-metadata") {
     {
       headers: {
         Authorization: `Bearer ${env.pinataJwt}`
-      }
+      },
+      timeout: env.pinataTimeoutMs
     }
   );
 
@@ -49,7 +50,8 @@ export async function pinFileToIpfs(file) {
   const response = await axios.post("https://api.pinata.cloud/pinning/pinFileToIPFS", form, {
     headers: {
       Authorization: `Bearer ${env.pinataJwt}`
-    }
+    },
+    timeout: env.pinataTimeoutMs
   });
 
   return {
@@ -78,7 +80,8 @@ export async function pinLocalFileToIpfs(filePath, name) {
   const response = await axios.post("https://api.pinata.cloud/pinning/pinFileToIPFS", form, {
     headers: {
       Authorization: `Bearer ${env.pinataJwt}`
-    }
+    },
+    timeout: env.pinataTimeoutMs
   });
 
   return {

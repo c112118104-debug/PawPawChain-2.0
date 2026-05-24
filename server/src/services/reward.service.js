@@ -1,9 +1,11 @@
-import { donations, rewards, saveRuntimeState, users } from "../data/store.js";
+import { donations, feedItems, rewards, saveRuntimeState, shelters, users } from "../data/store.js";
 import { fileURLToPath } from "url";
 import { getNftBadgeConfig } from "../config/nftBadges.js";
 import { pinJsonToIpfs, pinLocalFileToIpfs } from "./pinata.service.js";
 import { createNftSellOffer, mintDonationNft, resolveMintedNftTokenId, sendPawpawToken } from "./xrpl.service.js";
 import { createNftAcceptOfferPayload, resolveXamanPayload } from "./xaman.service.js";
+
+const NFT_METADATA_RETRY_MESSAGE = "IPFS 暫時無法使用，NFT metadata 將保留待重試。";
 
 export function calculateTokenAmount(totalWeightKg, _amount) {
   return Math.max(1, Math.round(totalWeightKg * 10));
@@ -14,6 +16,39 @@ export function resolveBadgeName(totalDonationWeightKg) {
   if (totalDonationWeightKg >= 10) return "飼料補給英雄徽章";
   if (totalDonationWeightKg >= 5) return "浪浪守護者徽章";
   return "初心愛心徽章";
+}
+
+function resolveErrorMessage(error, fallback) {
+  return error.response?.data?.message ?? error.message ?? fallback;
+}
+
+async function pinDonationNftMetadata({ donation, feedItem, shelter, badgeName }) {
+  const badgeConfig = getNftBadgeConfig(badgeName);
+  const badgeImagePath = fileURLToPath(new URL(`../../assets/nft-badges/${badgeConfig.imageFile}`, import.meta.url));
+  let pinnedBadgeImage = null;
+
+  try {
+    pinnedBadgeImage = await pinLocalFileToIpfs(badgeImagePath, badgeConfig.imageFile);
+  } catch (error) {
+    console.warn(`[rewards] ${donation.donationNo} NFT image pin failed: ${resolveErrorMessage(error, "NFT image pin failed.")}`);
+  }
+
+  const nftMetadata = {
+    name: `PawPawChain Donation Badge - ${badgeName} #${donation.donationNo}`,
+    description: "PawPawChain 捐贈徽章，記錄捐贈者對浪浪飼料補給的支持。",
+    image: pinnedBadgeImage?.uri ?? badgeConfig.localPreviewUrl,
+    attributes: [
+      { trait_type: "Badge Level", value: badgeName },
+      { trait_type: "Donation ID", value: donation.donationNo },
+      { trait_type: "Donation Type", value: feedItem?.category ?? "unknown" },
+      { trait_type: "Quantity", value: `${donation.totalWeightKg}kg` },
+      { trait_type: "Shelter", value: shelter?.name ?? "自動分配" },
+      { trait_type: "Donation Date", value: donation.createdAt.slice(0, 10) }
+    ]
+  };
+
+  const pinnedNft = await pinJsonToIpfs(nftMetadata, `nft-${donation.donationNo}`);
+  return { badgeConfig, pinnedBadgeImage, pinnedNft };
 }
 
 export async function issueRewards({ user, donation, feedItem, shelter, userTotalWeightKg }) {
@@ -27,37 +62,34 @@ export async function issueRewards({ user, donation, feedItem, shelter, userTota
       amount: tokenAmount
     });
   } catch (error) {
-    tokenError = error.response?.data?.message ?? error.message ?? "Token 發放失敗。";
+    tokenError = resolveErrorMessage(error, "Token 發放失敗。");
   }
 
   const badgeName = resolveBadgeName(userTotalWeightKg);
-  const badgeConfig = getNftBadgeConfig(badgeName);
-  const badgeImagePath = fileURLToPath(new URL(`../../assets/nft-badges/${badgeConfig.imageFile}`, import.meta.url));
-  const pinnedBadgeImage = await pinLocalFileToIpfs(badgeImagePath, badgeConfig.imageFile);
-  const nftMetadata = {
-    name: `PawPawChain Donation Badge - ${badgeName} #${donation.donationNo}`,
-    description: "PawPawChain 捐贈徽章，記錄捐贈者對浪浪飼料補給的支持。",
-    image: pinnedBadgeImage.uri,
-    attributes: [
-      { trait_type: "Badge Level", value: badgeName },
-      { trait_type: "Donation ID", value: donation.donationNo },
-      { trait_type: "Donation Type", value: feedItem.category },
-      { trait_type: "Quantity", value: `${donation.totalWeightKg}kg` },
-      { trait_type: "Shelter", value: shelter?.name ?? "自動分配" },
-      { trait_type: "Donation Date", value: donation.createdAt.slice(0, 10) }
-    ]
-  };
-  const pinnedNft = await pinJsonToIpfs(nftMetadata, `nft-${donation.donationNo}`);
-  let nftResult = null;
+  let badgeConfig = getNftBadgeConfig(badgeName);
+  let pinnedBadgeImage = null;
   let nftError = null;
+  let pinnedNft = null;
+  let nftResult = null;
 
   try {
-    nftResult = await mintDonationNft({
-      destination: user.walletAddress,
-      metadataUri: pinnedNft.uri
-    });
+    const pinned = await pinDonationNftMetadata({ donation, feedItem, shelter, badgeName });
+    badgeConfig = pinned.badgeConfig;
+    pinnedBadgeImage = pinned.pinnedBadgeImage;
+    pinnedNft = pinned.pinnedNft;
   } catch (error) {
-    nftError = error.response?.data?.message ?? error.message ?? "NFT 鑄造失敗。";
+    nftError = resolveErrorMessage(error, NFT_METADATA_RETRY_MESSAGE);
+  }
+
+  if (pinnedNft?.uri) {
+    try {
+      nftResult = await mintDonationNft({
+        destination: user.walletAddress,
+        metadataUri: pinnedNft.uri
+      });
+    } catch (error) {
+      nftError = resolveErrorMessage(error, "NFT 鑄造失敗。");
+    }
   }
 
   const tokenReward = {
@@ -91,10 +123,12 @@ export async function issueRewards({ user, donation, feedItem, shelter, userTota
     nftAcceptPayloadUuid: null,
     nftAcceptTxHash: null,
     claimStatus: nftResult ? "READY_TO_CLAIM" : "PENDING",
-    metadataCid: pinnedNft.cid,
-    imageCid: pinnedBadgeImage.cid,
-    imageUri: pinnedBadgeImage.uri,
-    imageGatewayUrl: pinnedBadgeImage.gatewayUrl,
+    metadataCid: pinnedNft?.cid ?? null,
+    metadataUri: pinnedNft?.uri ?? null,
+    metadataGatewayUrl: pinnedNft?.gatewayUrl ?? null,
+    imageCid: pinnedBadgeImage?.cid ?? null,
+    imageUri: pinnedBadgeImage?.uri ?? null,
+    imageGatewayUrl: pinnedBadgeImage?.gatewayUrl ?? badgeConfig.localPreviewUrl,
     localPreviewUrl: badgeConfig.localPreviewUrl,
     status: nftResult ? "SENT" : "PENDING",
     errorMessage: nftError,
@@ -133,9 +167,22 @@ export async function retryReward(rewardId) {
     }
 
     if (reward.type === "NFT") {
-      const metadataUri = reward.metadataCid ? `ipfs://${reward.metadataCid}` : reward.metadataUri;
+      let metadataUri = reward.metadataCid ? `ipfs://${reward.metadataCid}` : reward.metadataUri;
       if (!metadataUri) {
-        throw new Error("NFT 缺少 Metadata URI。");
+        const feedItem = feedItems.find((item) => item.id === donation.feedItemId);
+        const shelter = shelters.find((item) => item.id === donation.shelterId);
+        const badgeName = reward.nftName ?? resolveBadgeName(donation.totalWeightKg);
+        const pinned = await pinDonationNftMetadata({ donation, feedItem, shelter, badgeName });
+
+        reward.nftName = badgeName;
+        reward.metadataCid = pinned.pinnedNft.cid;
+        reward.metadataUri = pinned.pinnedNft.uri;
+        reward.metadataGatewayUrl = pinned.pinnedNft.gatewayUrl;
+        reward.imageCid = pinned.pinnedBadgeImage?.cid ?? null;
+        reward.imageUri = pinned.pinnedBadgeImage?.uri ?? null;
+        reward.imageGatewayUrl = pinned.pinnedBadgeImage?.gatewayUrl ?? pinned.badgeConfig.localPreviewUrl;
+        reward.localPreviewUrl = pinned.badgeConfig.localPreviewUrl;
+        metadataUri = pinned.pinnedNft.uri;
       }
 
       const nftResult = await mintDonationNft({
@@ -155,7 +202,7 @@ export async function retryReward(rewardId) {
     return reward;
   } catch (error) {
     reward.status = "PENDING";
-    reward.errorMessage = error.response?.data?.message ?? error.message ?? "重試獎勵發放失敗。";
+    reward.errorMessage = resolveErrorMessage(error, "重試獎勵發放失敗。");
     reward.retriedAt = new Date().toISOString();
     saveRuntimeState();
     throw error;

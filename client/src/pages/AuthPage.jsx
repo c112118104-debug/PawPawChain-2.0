@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { KeyRound, QrCode, ShieldCheck, UserPlus, WalletCards } from "lucide-react";
+import { KeyRound, Lock, QrCode, ShieldCheck, UserPlus, WalletCards } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuthStore } from "../store/authStore";
+
+const authBackground = "/images/spin3_cat.gif";
 
 export default function AuthPage() {
   const navigate = useNavigate();
@@ -38,95 +40,92 @@ export default function AuthPage() {
   };
 
   return (
-    <section className="section-shell grid gap-6 py-10 lg:grid-cols-[0.95fr_1.05fr]">
-      <div className="panel overflow-hidden">
-        <div className="warm-band border-b border-[#eadfce] p-6">
-          <p className="eyebrow w-fit">
-            <ShieldCheck size={14} />
-            Secure Sign In
-          </p>
-          <h1 className="mt-4 text-3xl font-black">登入 PawPawChain</h1>
-          <p className="mt-2 leading-7 text-[#4e5b52]">使用 demo 帳號快速體驗，或透過 Xaman 錢包建立 XRPL 身分。</p>
-        </div>
-        <div className="p-6">
-          <div className="flex flex-wrap gap-2">
-            <button className={mode === "login" ? "btn-primary" : "btn-secondary"} type="button" onClick={() => setMode("login")}>
-              <KeyRound size={17} />
-              登入
-            </button>
-            <button className={mode === "register" ? "btn-primary" : "btn-secondary"} type="button" onClick={() => setMode("register")}>
-              <UserPlus size={17} />
-              註冊
-            </button>
-          </div>
+    <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-28 sm:px-6 lg:px-8">
+      <img src={authBackground} alt="" className="absolute inset-0 h-full w-full object-cover" aria-hidden="true" />
+      <div className="absolute inset-0 bg-gradient-to-br from-white/35 via-primary-container/20 to-primary/20" />
+      <div className="absolute inset-0 bg-black/10" />
 
-          <form className="mt-6 grid gap-4" onSubmit={submit}>
-            {mode === "register" ? (
-              <>
-                <label className="grid gap-2 text-sm font-bold">
-                  姓名
-                  <input className="input" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
-                </label>
-                <label className="grid gap-2 text-sm font-bold">
-                  電話
-                  <input className="input" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
-                </label>
-              </>
-            ) : null}
-            <label className="grid gap-2 text-sm font-bold">
-              Email
-              <input className="input" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
-            </label>
-            <label className="grid gap-2 text-sm font-bold">
-              密碼
-              <input className="input" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
-            </label>
-            {error ? <p className="rounded-md bg-[#ffe2d9] px-3 py-2 text-sm font-bold text-coral">{error}</p> : null}
-            <button className="btn-primary" type="submit" disabled={loading}>
-              {mode === "login" ? "登入" : "建立帳號"}
-            </button>
-          </form>
-        </div>
-      </div>
-
-      <div className="panel grid overflow-hidden lg:grid-rows-[220px_1fr]">
-        <div className="relative hidden overflow-hidden lg:block">
-          <img
-            src="/images/spin3_cat.gif"
-            alt="貓咪動圖"
-            className="h-full w-full object-cover"
-            onError={(event) => {
-              event.currentTarget.onerror = null;
-              event.currentTarget.src = "/nft-badges/guardian.png";
-            }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/10 to-transparent" />
-          <div className="absolute bottom-4 left-4 rounded-md bg-white/15 px-3 py-2 text-sm font-bold text-white backdrop-blur">
-            Web3 公益入口
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-primary/25 bg-white/95 p-6 shadow-[0_28px_90px_rgba(15,36,20,0.35)] ring-1 ring-white/80 sm:p-8">
+        <div>
+          <div className="mb-6 flex items-center gap-2">
+            <ShieldCheck className="text-primary" size={36} />
+            <p className="font-display text-2xl font-black text-primary">PawPawChain</p>
           </div>
-        </div>
-        <div className="p-6">
-          <WalletCards className="text-leaf" size={34} />
-          <h1 className="mt-4 text-3xl font-black">使用 Xaman 錢包登入</h1>
-          <p className="mt-3 leading-7 text-[#4e5b52]">
-            透過 Xaman SignIn 建立鏈上身分。Demo 模式會自動核准，正式環境則可掃 QR Code 完成簽署。
+          <h1 className="font-display text-3xl font-black text-on-surface">{mode === "login" ? "歡迎回來" : "建立公益帳號"}</h1>
+          <p className="mt-2 text-sm leading-6 text-on-surface-variant">
+            使用 demo 帳號登入，或透過 Xaman 錢包建立 XRPL 測試環境的公益身份。
           </p>
-          <button className="btn-secondary mt-5" type="button" onClick={createXamanRequest} disabled={loading}>
-            <QrCode size={18} />
-            建立 Xaman 登入請求
+        </div>
+
+        <div className="mt-8 flex gap-2 rounded-full border border-outline-variant bg-white p-1">
+          <button className={mode === "login" ? "btn-primary flex-1" : "btn-secondary flex-1 border-0 shadow-none"} type="button" onClick={() => setMode("login")}>
+            <KeyRound size={17} />
+            登入
           </button>
-          {xamanPayload ? (
-            <div className="mt-5 grid gap-4 rounded-md border border-[#e0dfd7] bg-white/70 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
-              <img src={xamanPayload.qrPng} alt="Xaman QR Code" className="h-28 w-28 rounded-md border" />
-              <div className="text-sm text-[#4e5b52]">
-                <p className="font-bold text-ink">請以 Xaman App 掃描 QR Code</p>
-                <p className="mt-1 break-all">{xamanPayload.uuid}</p>
-                <button className="btn-primary mt-3" type="button" onClick={verifyXaman}>
-                  確認簽署
-                </button>
-              </div>
-            </div>
+          <button className={mode === "register" ? "btn-primary flex-1" : "btn-secondary flex-1 border-0 shadow-none"} type="button" onClick={() => setMode("register")}>
+            <UserPlus size={17} />
+            註冊
+          </button>
+        </div>
+
+        <form className="mt-6 grid gap-4" onSubmit={submit}>
+          {mode === "register" ? (
+            <>
+              <label className="grid gap-2 text-sm font-bold">
+                姓名
+                <input className="input" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
+              </label>
+              <label className="grid gap-2 text-sm font-bold">
+                手機號碼
+                <input className="input" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
+              </label>
+            </>
           ) : null}
+          <label className="grid gap-2 text-sm font-bold">
+            電子郵件
+            <input className="input" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
+          </label>
+          <label className="grid gap-2 text-sm font-bold">
+            密碼
+            <input className="input" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
+          </label>
+          {error ? <p className="rounded-xl bg-error-container px-4 py-3 text-sm font-bold text-error">{error}</p> : null}
+          <button className="btn-primary w-full" type="submit" disabled={loading}>
+            {mode === "login" ? "登入 PawPawChain" : "建立帳號"}
+          </button>
+        </form>
+
+        <div className="relative py-6">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-outline-variant" />
+          </div>
+          <div className="relative flex justify-center text-xs font-bold">
+            <span className="bg-white px-4 text-on-surface-variant">或使用錢包登入</span>
+          </div>
+        </div>
+
+        <button className="btn-secondary w-full" type="button" onClick={createXamanRequest} disabled={loading}>
+          <WalletCards size={18} />
+          建立 Xaman 登入請求
+        </button>
+
+        {xamanPayload ? (
+          <div className="panel mt-4 grid gap-4 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
+            <img src={xamanPayload.qrPng} alt="Xaman QR Code" className="h-32 w-32 rounded-xl border border-outline-variant bg-white object-cover" />
+            <div className="text-sm text-on-surface-variant">
+              <p className="font-bold text-on-surface">使用 Xaman App 掃描 QR Code</p>
+              <p className="mt-1 break-all font-mono text-xs">{xamanPayload.uuid}</p>
+              <button className="btn-primary mt-3" type="button" onClick={verifyXaman}>
+                <QrCode size={17} />
+                驗證簽署
+              </button>
+            </div>
+          </div>
+        ) : null}
+
+        <div className="mt-6 flex items-center gap-2 text-xs font-bold text-on-surface-variant/70">
+          <Lock size={16} />
+          XRPL Testnet demo environment
         </div>
       </div>
     </section>

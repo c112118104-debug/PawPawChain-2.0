@@ -121,31 +121,48 @@ donationsRouter.post("/", requireAuth, async (req, res, next) => {
       shelter_name: shelter?.name ?? "自動分配",
       record_hash: donation.recordHash
     };
-    const pinned = await pinJsonToIpfs(metadata, `receipt-${donation.donationNo}`);
-    donation.metadataCid = pinned.cid;
-    donation.metadataUri = pinned.uri;
+    let pinned = null;
+    try {
+      pinned = await pinJsonToIpfs(metadata, `receipt-${donation.donationNo}`);
+      donation.metadataCid = pinned.cid;
+      donation.metadataUri = pinned.uri;
+    } catch (error) {
+      donation.metadataError = error.response?.data?.message ?? error.message ?? "IPFS metadata pin failed.";
+      console.warn(`[donations] ${donation.donationNo} metadata pin failed: ${donation.metadataError}`);
+    }
 
-    const xrplResult = await writeDonationRecord({
-      ...publicSummary,
-      metadata_uri: pinned.uri,
-      record_hash: donation.recordHash
-    });
-    donation.xrplHash = xrplResult.hash;
-    donation.status = "ON_CHAIN";
+    try {
+      const xrplResult = await writeDonationRecord({
+        ...publicSummary,
+        metadata_uri: pinned?.uri ?? null,
+        record_hash: donation.recordHash
+      });
+      donation.xrplHash = xrplResult.hash;
+      donation.status = "ON_CHAIN";
+    } catch (error) {
+      donation.chainError = error.response?.data?.message ?? error.message ?? "XRPL donation record failed.";
+      donation.status = "PROCESSING";
+      console.warn(`[donations] ${donation.donationNo} XRPL write failed: ${donation.chainError}`);
+    }
 
     donations.push(donation);
 
     const userDonations = donations.filter((item) => item.userId === req.user.id);
     const totalWeight = userDonations.reduce((sum, item) => sum + item.totalWeightKg, 0);
-    await issueRewards({
-      user: req.user,
-      donation,
-      feedItem,
-      shelter,
-      userTotalWeightKg: totalWeight
-    });
+    try {
+      await issueRewards({
+        user: req.user,
+        donation,
+        feedItem,
+        shelter,
+        userTotalWeightKg: totalWeight
+      });
+    } catch (error) {
+      donation.rewardError = error.response?.data?.message ?? error.message ?? "Reward issuance failed.";
+      console.warn(`[donations] ${donation.donationNo} reward issuance failed: ${donation.rewardError}`);
+    }
 
-    donation.status = "ON_CHAIN";
+    if (donation.xrplHash) donation.status = "ON_CHAIN";
     donation.updatedAt = new Date().toISOString();
     saveRuntimeState();
 

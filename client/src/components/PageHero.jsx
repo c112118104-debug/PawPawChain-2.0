@@ -9,8 +9,8 @@ export default function PageHero({ eyebrow, icon: Icon, title, description, chil
               {eyebrow}
             </p>
           ) : null}
-          <h1 className="mt-4 max-w-4xl text-3xl font-black leading-tight text-ink md:text-5xl">{title}</h1>
-          {description ? <p className="mt-3 max-w-3xl text-base leading-7 text-[#4e5b52] md:text-lg">{description}</p> : null}
+          <h1 className="mt-4 max-w-4xl font-display text-4xl font-black leading-tight text-on-background md:text-5xl">{title}</h1>
+          {description ? <p className="mt-4 max-w-3xl text-base leading-8 text-on-surface-variant md:text-lg">{description}</p> : null}
         </div>
         {children ? <div className="min-w-0">{children}</div> : null}
       </div>

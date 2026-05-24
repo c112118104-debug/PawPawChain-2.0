@@ -16,5 +16,6 @@ export const env = {
   xamanApiKey: process.env.XAMAN_API_KEY,
   xamanApiSecret: process.env.XAMAN_API_SECRET,
   pinataJwt: process.env.PINATA_JWT,
-  pinataGateway: process.env.PINATA_GATEWAY ?? "https://gateway.pinata.cloud/ipfs"
+  pinataGateway: process.env.PINATA_GATEWAY ?? "https://gateway.pinata.cloud/ipfs",
+  pinataTimeoutMs: Number(process.env.PINATA_TIMEOUT_MS ?? 20000)
 };
