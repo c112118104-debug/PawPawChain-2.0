@@ -6,16 +6,37 @@ import { createNftSellOffer, mintDonationNft, resolveMintedNftTokenId, sendPawpa
 import { createNftAcceptOfferPayload, resolveXamanPayload } from "./xaman.service.js";
 
 const NFT_METADATA_RETRY_MESSAGE = "IPFS 暫時無法使用，NFT metadata 將保留待重試。";
+const nftMilestones = [
+  { minWeightKg: 0, badgeName: "初心愛心徽章", firstDonationOnly: true },
+  { minWeightKg: 10, badgeName: "浪浪守護者徽章" },
+  { minWeightKg: 50, badgeName: "飼料補給英雄徽章" },
+  { minWeightKg: 100, badgeName: "PawPawChain 公益大使徽章" }
+];
 
 export function calculateTokenAmount(totalWeightKg, _amount) {
   return Math.max(1, Math.round(totalWeightKg * 10));
 }
 
 export function resolveBadgeName(totalDonationWeightKg) {
-  if (totalDonationWeightKg >= 50) return "PawPawChain 公益大使徽章";
-  if (totalDonationWeightKg >= 10) return "飼料補給英雄徽章";
-  if (totalDonationWeightKg >= 5) return "浪浪守護者徽章";
+  if (totalDonationWeightKg >= 100) return "PawPawChain 公益大使徽章";
+  if (totalDonationWeightKg >= 50) return "飼料補給英雄徽章";
+  if (totalDonationWeightKg >= 10) return "浪浪守護者徽章";
   return "初心愛心徽章";
+}
+
+function resolveNewBadgeMilestones({ user, donation, userTotalWeightKg }) {
+  const previousTotalWeightKg = Math.max(0, userTotalWeightKg - donation.totalWeightKg);
+  const existingBadgeNames = new Set(
+    rewards
+      .filter((reward) => reward.userId === user.id && reward.type === "NFT" && reward.nftName)
+      .map((reward) => reward.nftName)
+  );
+
+  return nftMilestones.filter((milestone) => {
+    if (existingBadgeNames.has(milestone.badgeName)) return false;
+    if (milestone.firstDonationOnly) return previousTotalWeightKg === 0;
+    return previousTotalWeightKg < milestone.minWeightKg && userTotalWeightKg >= milestone.minWeightKg;
+  });
 }
 
 function resolveErrorMessage(error, fallback) {
@@ -65,33 +86,6 @@ export async function issueRewards({ user, donation, feedItem, shelter, userTota
     tokenError = resolveErrorMessage(error, "Token 發放失敗。");
   }
 
-  const badgeName = resolveBadgeName(userTotalWeightKg);
-  let badgeConfig = getNftBadgeConfig(badgeName);
-  let pinnedBadgeImage = null;
-  let nftError = null;
-  let pinnedNft = null;
-  let nftResult = null;
-
-  try {
-    const pinned = await pinDonationNftMetadata({ donation, feedItem, shelter, badgeName });
-    badgeConfig = pinned.badgeConfig;
-    pinnedBadgeImage = pinned.pinnedBadgeImage;
-    pinnedNft = pinned.pinnedNft;
-  } catch (error) {
-    nftError = resolveErrorMessage(error, NFT_METADATA_RETRY_MESSAGE);
-  }
-
-  if (pinnedNft?.uri) {
-    try {
-      nftResult = await mintDonationNft({
-        destination: user.walletAddress,
-        metadataUri: pinnedNft.uri
-      });
-    } catch (error) {
-      nftError = resolveErrorMessage(error, "NFT 鑄造失敗。");
-    }
-  }
-
   const tokenReward = {
     id: `reward-token-${Date.now()}`,
     userId: user.id,
@@ -107,37 +101,69 @@ export async function issueRewards({ user, donation, feedItem, shelter, userTota
     createdAt: new Date().toISOString()
   };
 
-  const nftReward = {
-    id: `reward-nft-${Date.now()}`,
-    userId: user.id,
-    donationId: donation.id,
-    type: "NFT",
-    amount: null,
-    nftName: badgeName,
-    tokenTxHash: null,
-    nftTxHash: nftResult?.hash ?? null,
-    tokenId: nftResult?.tokenId ?? null,
-    nftTokenId: nftResult?.tokenId ?? null,
-    nftOfferId: null,
-    nftOfferTxHash: null,
-    nftAcceptPayloadUuid: null,
-    nftAcceptTxHash: null,
-    claimStatus: nftResult ? "READY_TO_CLAIM" : "PENDING",
-    metadataCid: pinnedNft?.cid ?? null,
-    metadataUri: pinnedNft?.uri ?? null,
-    metadataGatewayUrl: pinnedNft?.gatewayUrl ?? null,
-    imageCid: pinnedBadgeImage?.cid ?? null,
-    imageUri: pinnedBadgeImage?.uri ?? null,
-    imageGatewayUrl: pinnedBadgeImage?.gatewayUrl ?? badgeConfig.localPreviewUrl,
-    localPreviewUrl: badgeConfig.localPreviewUrl,
-    status: nftResult ? "SENT" : "PENDING",
-    errorMessage: nftError,
-    createdAt: new Date().toISOString()
-  };
+  const nftRewards = [];
+  const newBadgeMilestones = resolveNewBadgeMilestones({ user, donation, userTotalWeightKg });
 
-  rewards.push(tokenReward, nftReward);
+  for (const milestone of newBadgeMilestones) {
+    const badgeName = milestone.badgeName;
+    let badgeConfig = getNftBadgeConfig(badgeName);
+    let pinnedBadgeImage = null;
+    let nftError = null;
+    let pinnedNft = null;
+    let nftResult = null;
+
+    try {
+      const pinned = await pinDonationNftMetadata({ donation, feedItem, shelter, badgeName });
+      badgeConfig = pinned.badgeConfig;
+      pinnedBadgeImage = pinned.pinnedBadgeImage;
+      pinnedNft = pinned.pinnedNft;
+    } catch (error) {
+      nftError = resolveErrorMessage(error, NFT_METADATA_RETRY_MESSAGE);
+    }
+
+    if (pinnedNft?.uri) {
+      try {
+        nftResult = await mintDonationNft({
+          destination: user.walletAddress,
+          metadataUri: pinnedNft.uri
+        });
+      } catch (error) {
+        nftError = resolveErrorMessage(error, "NFT 鑄造失敗。");
+      }
+    }
+
+    nftRewards.push({
+      id: `reward-nft-${Date.now()}-${nftRewards.length}`,
+      userId: user.id,
+      donationId: donation.id,
+      type: "NFT",
+      amount: null,
+      nftName: badgeName,
+      tokenTxHash: null,
+      nftTxHash: nftResult?.hash ?? null,
+      tokenId: nftResult?.tokenId ?? null,
+      nftTokenId: nftResult?.tokenId ?? null,
+      nftOfferId: null,
+      nftOfferTxHash: null,
+      nftAcceptPayloadUuid: null,
+      nftAcceptTxHash: null,
+      claimStatus: nftResult ? "READY_TO_CLAIM" : "PENDING",
+      metadataCid: pinnedNft?.cid ?? null,
+      metadataUri: pinnedNft?.uri ?? null,
+      metadataGatewayUrl: pinnedNft?.gatewayUrl ?? null,
+      imageCid: pinnedBadgeImage?.cid ?? null,
+      imageUri: pinnedBadgeImage?.uri ?? null,
+      imageGatewayUrl: pinnedBadgeImage?.gatewayUrl ?? badgeConfig.localPreviewUrl,
+      localPreviewUrl: badgeConfig.localPreviewUrl,
+      status: nftResult ? "SENT" : "PENDING",
+      errorMessage: nftError,
+      createdAt: new Date().toISOString()
+    });
+  }
+
+  rewards.push(tokenReward, ...nftRewards);
   saveRuntimeState();
-  return { tokenReward, nftReward };
+  return { tokenReward, nftRewards, nftReward: nftRewards[0] ?? null };
 }
 
 export async function retryReward(rewardId) {

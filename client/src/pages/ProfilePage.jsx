@@ -273,7 +273,7 @@ export default function ProfilePage() {
                   <div className="rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-6 text-center">
                     <Award className="mx-auto text-primary" size={34} />
                     <p className="mt-3 font-bold text-on-surface">尚未獲得 NFT 徽章</p>
-                    <p className="mt-1 text-sm text-on-surface-variant">完成捐贈後，這裡會顯示真實建立的徽章。</p>
+                    <p className="mt-1 text-sm text-on-surface-variant">達成捐贈里程碑後，這裡會顯示真實建立的徽章。</p>
                   </div>
                 )}
               </article>

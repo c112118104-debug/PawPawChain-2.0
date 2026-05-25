@@ -8,6 +8,8 @@ coverage
 *.log
 uploads/*
 !uploads/.gitkeep
+server/uploads/*
+!server/uploads/.gitkeep
 server/prisma/dev.db
 server/generated
 server/data/runtime-state.json

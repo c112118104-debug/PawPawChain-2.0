@@ -1,9 +1,9 @@
 import { donations, rewards, shelters, users } from "../data/store.js";
 
 export const impactLevels = [
-  { name: "PawPawChain 公益大使", minPawpaw: 500, badge: "PawPawChain 公益大使徽章" },
-  { name: "飼料補給英雄", minPawpaw: 100, badge: "飼料補給英雄徽章" },
-  { name: "浪浪守護者", minPawpaw: 50, badge: "浪浪守護者徽章" },
+  { name: "PawPawChain 公益大使", minPawpaw: 1000, badge: "PawPawChain 公益大使徽章" },
+  { name: "飼料補給英雄", minPawpaw: 500, badge: "飼料補給英雄徽章" },
+  { name: "浪浪守護者", minPawpaw: 100, badge: "浪浪守護者徽章" },
   { name: "初心捐贈者", minPawpaw: 0, badge: "初心愛心徽章" }
 ];
 

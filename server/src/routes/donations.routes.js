@@ -76,8 +76,9 @@ donationsRouter.post("/", requireAuth, async (req, res, next) => {
       return res.status(400).json({ message: "請選擇有效的捐贈品項。" });
     }
 
-    const selectedQuantity = Math.max(1, Number(quantity));
-    const amount = feedItem.id === "feed-custom" ? Math.max(100, Number(customAmount ?? 100)) : feedItem.unitPrice * selectedQuantity;
+    const selectedQuantity = Math.max(1, Math.floor(Number(quantity) || 1));
+    const selectedCustomAmount = Math.max(100, Number(customAmount) || 100);
+    const amount = feedItem.id === "feed-custom" ? selectedCustomAmount : feedItem.unitPrice * selectedQuantity;
     const totalWeightKg = feedItem.id === "feed-custom" ? Math.round((amount / 100) * 10) / 10 : feedItem.weightKg * selectedQuantity;
     const shelter = shelterId ? shelters.find((item) => item.id === shelterId) : shelters[donations.length % shelters.length];
 

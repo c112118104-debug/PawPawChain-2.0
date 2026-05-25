@@ -19,8 +19,7 @@ import StatusBadge from "../components/StatusBadge";
 import { api } from "../lib/api";
 import { shortText } from "../lib/labels";
 
-const heroImage =
-  "https://lh3.googleusercontent.com/aida/ADBb0ug0bceS5hbHOpoRaYCS-CazFRjXUa5YgpwfqLIaO0IS-f9ZhJQYODpfPKQTsOMI_wBlOOHyl6mUuisU_yiNQhrrfcE0hjfa80T3WZDcPGndtlEOfaf-ju6G4K9SA2bDEja8YmgaL_bl6HynxiR3qAbbFnZ2oSKBHo9Bx1n17-O7gcAIB-TeW4n-m96HTvDmfY0pcv6m6MDnvuSdOUIgdUstaax6n7qNz1WkVDk6eqjEn5d7eRD1QgZYuw";
+const heroImage = "/images/dashboard_bg.png";
 
 const web3Features = [
   {

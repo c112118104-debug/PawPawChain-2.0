@@ -98,7 +98,7 @@ export default function RecordsPage() {
                     <p className="break-all"><span className="text-on-surface-variant">XRPL Hash：</span>{donation.xrplHash ?? "尚未上鏈"}</p>
                     <p>
                       <span className="text-on-surface-variant">獎勵狀態：</span>
-                      {donation.rewards?.length ? "已建立 Token / NFT 獎勵" : "尚未建立獎勵"}
+                      {donation.rewards?.length ? "已建立獎勵紀錄" : "尚未建立獎勵"}
                     </p>
                   </div>
 
@@ -142,11 +142,11 @@ export default function RecordsPage() {
                   </div>
                 </div>
 
-                <div className="min-h-48 overflow-hidden rounded-xl border border-outline-variant bg-surface-container">
+                <div className="h-56 w-full overflow-hidden rounded-xl border border-outline-variant bg-surface-container lg:h-64 lg:w-[260px]">
                   {donation.receiptPhotoUrl ? (
-                    <img src={uploadUrl(donation.receiptPhotoUrl)} alt="收容所簽收照片" className="h-full min-h-48 w-full object-cover" />
+                    <img src={uploadUrl(donation.receiptPhotoUrl)} alt="收容所簽收照片" className="h-full w-full object-cover" />
                   ) : (
-                    <div className="flex h-full min-h-48 flex-col items-center justify-center gap-3 px-4 text-center text-sm text-on-surface-variant">
+                    <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-center text-sm text-on-surface-variant">
                       <Camera className="text-primary" size={34} />
                       等待收容所上傳照片
                     </div>

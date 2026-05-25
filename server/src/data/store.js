@@ -72,7 +72,7 @@ export const feedItems = [
     id: "feed-can",
     name: "濕食罐頭組",
     category: "canned_food",
-    weightKg: 3,
+    weightKg: 6.5,
     unitPrice: 650,
     description: "補充高適口性濕食，照顧幼齡、年長或恢復期動物。"
   },
