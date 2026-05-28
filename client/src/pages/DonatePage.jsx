@@ -446,6 +446,12 @@ function formatHashPreview(value) {
   return `${text.slice(0, 6)}...${text.slice(-6)}`;
 }
 
+function formatAddressPreview(value) {
+  const text = String(value ?? "");
+  if (text.length <= 24) return text;
+  return `${text.slice(0, 10)}...${text.slice(-10)}`;
+}
+
 function CopyableSummaryRow({ label, value, displayValue = value }) {
   const [copied, setCopied] = useState(false);
 
@@ -704,7 +710,7 @@ function PaymentMethodModal({
                   <SummaryRow label="幣種" value={shownPayment.asset} />
                   {shownPayment.networkName ? <SummaryRow label="網路" value={shownPayment.networkName} /> : null}
                   <SummaryRow label="需支付" value={`${shownPayment.payAmount} ${shownPayment.asset}`} />
-                  {shownPayment.address ? <CopyableSummaryRow label="收款地址" value={shownPayment.address} /> : null}
+                  {shownPayment.address ? <CopyableSummaryRow label="收款地址" value={shownPayment.address} displayValue={formatAddressPreview(shownPayment.address)} /> : null}
                   <SummaryRow label="狀態" value={shownPayment.status} />
                   <SummaryRow label="有效期限" value={new Date(shownPayment.expiresAt).toLocaleString(locale)} />
                 </dl>
