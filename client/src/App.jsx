@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { useEffect } from "react";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Layout from "./components/Layout";
 import AdminDashboard from "./pages/AdminDashboard";
 import AuthPage from "./pages/AuthPage";
@@ -19,63 +20,76 @@ function ProtectedRoute({ children, roles }) {
   return children;
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }, [pathname]);
+
+  return null;
+}
+
 export default function App() {
   return (
-    <Routes>
-      <Route element={<Layout />}>
-        <Route index element={<HomePage />} />
-        <Route path="/auth" element={<AuthPage />} />
-        <Route
-          path="/donate"
-          element={
-            <ProtectedRoute>
-              <DonatePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/records"
-          element={
-            <ProtectedRoute>
-              <RecordsPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/nfts"
-          element={
-            <ProtectedRoute>
-              <NftGalleryPage />
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/transparency" element={<TransparencyPage />} />
-        <Route path="/leaderboard" element={<LeaderboardPage />} />
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <ProfilePage />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/shelter"
-          element={
-            <ProtectedRoute roles={["SHELTER_ADMIN", "ADMIN"]}>
-              <ShelterDashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute roles={["ADMIN"]}>
-              <AdminDashboard />
-            </ProtectedRoute>
-          }
-        />
-      </Route>
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<HomePage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route
+            path="/donate"
+            element={
+              <ProtectedRoute>
+                <DonatePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/records"
+            element={
+              <ProtectedRoute>
+                <RecordsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/nfts"
+            element={
+              <ProtectedRoute>
+                <NftGalleryPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="/transparency" element={<TransparencyPage />} />
+          <Route path="/leaderboard" element={<LeaderboardPage />} />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/shelter"
+            element={
+              <ProtectedRoute roles={["SHELTER_ADMIN", "ADMIN"]}>
+                <ShelterDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute roles={["ADMIN"]}>
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+      </Routes>
+    </>
   );
 }

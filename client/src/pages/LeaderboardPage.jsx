@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Award, Crown, HeartHandshake, Medal, ShieldCheck, Sparkles, Trophy, UsersRound } from "lucide-react";
 import PageHero from "../components/PageHero";
+import ShelterDropdown from "../components/ShelterDropdown";
 import { api } from "../lib/api";
 
 const rankTone = {
@@ -124,14 +125,15 @@ export default function LeaderboardPage() {
               {t("leaderboard.month")}
             </button>
           </div>
-          <select className="input max-w-72" value={shelterId} onChange={(event) => setShelterId(event.target.value)}>
-            <option value="">{t("leaderboard.allShelters")}</option>
-            {shelters.map((shelter) => (
-              <option key={shelter.id} value={shelter.id}>
-                {shelter.name}
-              </option>
-            ))}
-          </select>
+          <ShelterDropdown
+            className="w-full max-w-72"
+            label={t("common.shelter")}
+            autoLabel={t("leaderboard.allShelters")}
+            autoHint="全部排名"
+            shelters={shelters}
+            value={shelterId}
+            onChange={setShelterId}
+          />
         </div>
 
         {currentUser ? (

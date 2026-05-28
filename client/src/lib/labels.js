@@ -22,6 +22,15 @@ export const donationSteps = [
   { status: "DELIVERED", labelKey: "donationSteps.delivered" }
 ];
 
+export function getDonationStepLabel(t, step, donation) {
+  if (step.status === "ON_CHAIN" && donation?.paymentTxHash) {
+    const chainLabel = [donation.paymentAsset, donation.paymentNetwork].filter(Boolean).join(" ");
+    return chainLabel ? `驗證 ${chainLabel}` : "驗證鏈上付款";
+  }
+
+  return t(step.labelKey);
+}
+
 export const badgeTitleKeys = {
   "第一次愛心徽章": "badges.firstHeart",
   "初心愛心徽章": "badges.firstHeart",

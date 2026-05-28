@@ -113,7 +113,6 @@
   "home": {
     "eyebrow": "XRPL 驗證公益影響",
     "ledgerEyebrow": "公益帳本",
-    "readyKicker": "Demo 已就緒",
     "heroAlt": "溫暖的浪浪救援背景",
     "headline1": "每一份愛心",
     "headline2": "都有跡可循。",
@@ -170,13 +169,13 @@
       "status": "狀態"
     },
     "readyTitle": "準備好體驗 Web3 公益捐贈了嗎？",
-    "readyBody": "使用 demo 帳號或 Xaman 流程登入，即可試走完整捐贈與憑證流程。",
+    "readyBody": "註冊帳號或 Xaman 流程登入，即可試走完整捐贈與憑證流程。",
     "loginDemo": "登入體驗"
   },
   "donate": {
     "eyebrow": "捐贈結帳",
-    "heroTitle": "選擇物資，讓每一份捐贈被完整記錄。",
-    "heroDescription": "依照 Stitch 的捐贈結帳設計，流程拆成收容所、物資、數量與鏈上憑證摘要，送出後自動建立 IPFS 與 XRPL 測試網紀錄。",
+    "heroTitle": "選擇物資，讓每一份捐贈被完整記錄",
+    "heroDescription": "將流程拆成收容所、物資、數量與鏈上憑證摘要，送出後自動建立 IPFS 與 XRPL 測試網紀錄。",
     "selectShelter": "選擇收容所",
     "shelterAuto": "由平台自動分配最適合的收容所",
     "selectItems": "選擇捐贈物資",

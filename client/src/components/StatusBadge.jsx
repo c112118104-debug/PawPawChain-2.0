@@ -21,7 +21,7 @@ export default function StatusBadge({ status, label }) {
   const { t } = useTranslation();
 
   return (
-    <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${tone[status] ?? "bg-surface-container text-on-surface-variant"}`}>
+    <span className={`inline-flex min-w-14 items-center justify-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold ${tone[status] ?? "bg-surface-container text-on-surface-variant"}`}>
       {label ?? getStatusLabel(t, status, status)}
     </span>
   );

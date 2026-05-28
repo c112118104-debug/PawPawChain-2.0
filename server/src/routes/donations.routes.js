@@ -69,7 +69,16 @@ donationsRouter.get("/:id", requireAuth, (req, res) => {
 
 donationsRouter.post("/", requireAuth, async (req, res, next) => {
   try {
-    const { feedItemId, quantity = 1, shelterId, customAmount } = req.body;
+    const {
+      feedItemId,
+      quantity = 1,
+      shelterId,
+      customAmount,
+      paymentMethod,
+      paymentId,
+      paymentTxHash,
+      skipXrplRecord = false
+    } = req.body;
     const feedItem = feedItems.find((item) => item.id === feedItemId && item.isActive !== false);
 
     if (!feedItem) {
@@ -99,6 +108,11 @@ donationsRouter.post("/", requireAuth, async (req, res, next) => {
       metadataCid: null,
       metadataUri: null,
       xrplHash: null,
+      paymentMethod: paymentMethod ?? null,
+      paymentId: paymentId ?? null,
+      paymentTxHash: paymentTxHash ?? null,
+      paymentAsset: req.body.paymentAsset ?? null,
+      paymentNetwork: req.body.paymentNetwork ?? null,
       recordHash: null,
       receiptPhotoUrl: null,
       shelterNote: "",
@@ -132,18 +146,24 @@ donationsRouter.post("/", requireAuth, async (req, res, next) => {
       console.warn(`[donations] ${donation.donationNo} metadata pin failed: ${donation.metadataError}`);
     }
 
-    try {
-      const xrplResult = await writeDonationRecord({
-        ...publicSummary,
-        metadata_uri: pinned?.uri ?? null,
-        record_hash: donation.recordHash
-      });
-      donation.xrplHash = xrplResult.hash;
-      donation.status = "ON_CHAIN";
-    } catch (error) {
-      donation.chainError = error.response?.data?.message ?? error.message ?? "XRPL donation record failed.";
-      donation.status = "PROCESSING";
-      console.warn(`[donations] ${donation.donationNo} XRPL write failed: ${donation.chainError}`);
+    if (skipXrplRecord) {
+      donation.status = "DONATED";
+      donation.chainSkipped = true;
+      donation.chainSkippedReason = "Wallet payment verified; XRPL donation record skipped.";
+    } else {
+      try {
+        const xrplResult = await writeDonationRecord({
+          ...publicSummary,
+          metadata_uri: pinned?.uri ?? null,
+          record_hash: donation.recordHash
+        });
+        donation.xrplHash = xrplResult.hash;
+        donation.status = "ON_CHAIN";
+      } catch (error) {
+        donation.chainError = error.response?.data?.message ?? error.message ?? "XRPL donation record failed.";
+        donation.status = "PROCESSING";
+        console.warn(`[donations] ${donation.donationNo} XRPL write failed: ${donation.chainError}`);
+      }
     }
 
     donations.push(donation);

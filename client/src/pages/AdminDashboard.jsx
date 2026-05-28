@@ -6,6 +6,7 @@ import PageHero from "../components/PageHero";
 import StatCard from "../components/StatCard";
 import StatusBadge from "../components/StatusBadge";
 import { api } from "../lib/api";
+import { getDonationChainProof } from "../lib/chainProof";
 import { getFeedItemName, getStatusLabel, shortText } from "../lib/labels";
 
 export default function AdminDashboard() {
@@ -82,20 +83,32 @@ export default function AdminDashboard() {
                   <th>{t("admin.item")}</th>
                   <th>{t("common.shelter")}</th>
                   <th>{t("common.status")}</th>
-                  <th>XRPL Hash</th>
+                  <th>鏈上 Hash</th>
                 </tr>
               </thead>
               <tbody>
-                {(overview?.donations ?? []).map((donation) => (
-                  <tr key={donation.id}>
-                    <td className="font-mono font-bold">{donation.donationNo}</td>
-                    <td>{donation.user?.name}</td>
-                    <td>{getFeedItemName(t, donation.feedItem)}</td>
-                    <td>{donation.shelter?.name}</td>
-                    <td><StatusBadge status={donation.status} label={getStatusLabel(t, donation.status, donation.statusLabel)} /></td>
-                    <td className="font-mono text-primary">{shortText(donation.xrplHash)}</td>
-                  </tr>
-                ))}
+                {(overview?.donations ?? []).map((donation) => {
+                  const chainProof = getDonationChainProof(donation);
+
+                  return (
+                    <tr key={donation.id}>
+                      <td className="font-mono font-bold">{donation.donationNo}</td>
+                      <td>{donation.user?.name}</td>
+                      <td>{getFeedItemName(t, donation.feedItem)}</td>
+                      <td>{donation.shelter?.name}</td>
+                      <td><StatusBadge status={donation.status} label={getStatusLabel(t, donation.status, donation.statusLabel)} /></td>
+                      <td className="font-mono text-primary" title={chainProof.label}>
+                        {chainProof.explorerUrl ? (
+                          <a href={chainProof.explorerUrl} target="_blank" rel="noreferrer" className="hover:underline">
+                            {shortText(chainProof.hash)}
+                          </a>
+                        ) : (
+                          shortText(chainProof.hash)
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

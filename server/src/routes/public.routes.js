@@ -29,7 +29,7 @@ publicRouter.get("/transparency", (_req, res) => {
 
   const totalWeightKg = donations.reduce((sum, donation) => sum + donation.totalWeightKg, 0);
   const deliveredCount = donations.filter((donation) => ["DELIVERED", "REWARDED"].includes(donation.status)).length;
-  const onChainCount = donations.filter((donation) => donation.xrplHash).length;
+  const onChainCount = donations.filter((donation) => donation.xrplHash || donation.paymentTxHash).length;
   const photoCount = donations.filter((donation) => donation.receiptPhotoUrl).length;
 
   return res.json({

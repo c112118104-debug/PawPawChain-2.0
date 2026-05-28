@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Camera, ExternalLink, FileText, Hash, SearchCheck, ShieldCheck } from "lucide-react";
+import FilterDropdown from "../components/FilterDropdown";
 import PageHero from "../components/PageHero";
 import StatusBadge from "../components/StatusBadge";
 import { api, uploadUrl } from "../lib/api";
-import { donationSteps, getFeedItemName, getStatusLabel, shortText } from "../lib/labels";
+import { getDonationChainProof } from "../lib/chainProof";
+import { donationSteps, getDonationStepLabel, getFeedItemName, getStatusLabel, shortText } from "../lib/labels";
 
 const stepIndexByStatus = donationSteps.reduce((acc, step, index) => {
   acc[step.status] = index;
@@ -27,7 +29,7 @@ function ProofTimeline({ donation }) {
             }`}
           >
             <span className="block text-[11px] opacity-75">STEP {String(index + 1).padStart(2, "0")}</span>
-            {t(step.labelKey)}
+            {getDonationStepLabel(t, step, donation)}
           </div>
         );
       })}
@@ -37,6 +39,7 @@ function ProofTimeline({ donation }) {
 
 function DonationProofCard({ donation }) {
   const { t } = useTranslation();
+  const chainProof = getDonationChainProof(donation);
 
   return (
     <article className="panel card-hover overflow-hidden">
@@ -60,9 +63,9 @@ function DonationProofCard({ donation }) {
             <div className="rounded-xl border border-outline-variant bg-surface-container-low p-3">
               <div className="flex items-center gap-2 font-black text-on-surface">
                 <Hash size={15} />
-                XRPL Hash
+                {chainProof.label}
               </div>
-              <p className="mt-2 break-all font-mono text-primary">{shortText(donation.xrplHash, 16, 10)}</p>
+              <p className="mt-2 break-all font-mono text-primary">{chainProof.shortHash ?? "-"}</p>
             </div>
             <div className="rounded-xl border border-outline-variant bg-surface-container-low p-3">
               <div className="flex items-center gap-2 font-black text-on-surface">
@@ -80,10 +83,10 @@ function DonationProofCard({ donation }) {
                 IPFS
               </a>
             ) : null}
-            {donation.xrplHash ? (
-              <a className="btn-secondary" href={`https://testnet.xrpl.org/transactions/${donation.xrplHash}`} target="_blank" rel="noreferrer">
+            {chainProof.explorerUrl ? (
+              <a className="btn-secondary" href={chainProof.explorerUrl} target="_blank" rel="noreferrer">
                 <ExternalLink size={17} />
-                XRPL
+                {chainProof.label.replace(" Hash", "")}
               </a>
             ) : null}
           </div>
@@ -115,6 +118,16 @@ export default function TransparencyPage() {
   const [data, setData] = useState({ stats: {}, donations: [] });
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("");
+  const statusOptions = useMemo(
+    () => [
+      { value: "", label: t("transparency.allStatus") },
+      ...["DONATED", "ON_CHAIN", "PROCESSING", "SHIPPING", "DELIVERED", "REWARDED"].map((value) => ({
+        value,
+        label: getStatusLabel(t, value)
+      }))
+    ],
+    [t]
+  );
 
   useEffect(() => {
     api.get("/public/transparency").then((response) => setData(response.data));
@@ -124,7 +137,7 @@ export default function TransparencyPage() {
     return data.donations.filter((donation) => {
       const keyword = query.trim().toLowerCase();
       const keywordMatch = keyword
-        ? [donation.donationNo, donation.feedItem?.name, donation.shelter?.name, donation.xrplHash, donation.metadataUri]
+        ? [donation.donationNo, donation.feedItem?.name, donation.shelter?.name, donation.xrplHash, donation.paymentTxHash, donation.metadataUri]
             .filter(Boolean)
             .some((value) => String(value).toLowerCase().includes(keyword))
         : true;
@@ -149,15 +162,10 @@ export default function TransparencyPage() {
             {t("transparency.searchLabel")}
             <input className="input" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("transparency.searchPlaceholder")} />
           </label>
-          <label className="grid gap-2 text-sm font-bold">
+          <div className="grid gap-2 text-sm font-bold">
             {t("transparency.statusLabel")}
-            <select className="input" value={status} onChange={(event) => setStatus(event.target.value)}>
-              <option value="">{t("transparency.allStatus")}</option>
-              {["DONATED", "ON_CHAIN", "PROCESSING", "SHIPPING", "DELIVERED", "REWARDED"].map((value) => (
-                <option key={value} value={value}>{getStatusLabel(t, value)}</option>
-              ))}
-            </select>
-          </label>
+            <FilterDropdown label={t("transparency.statusLabel")} options={statusOptions} value={status} onChange={setStatus} />
+          </div>
         </div>
 
         <div className="mt-6 grid gap-4">

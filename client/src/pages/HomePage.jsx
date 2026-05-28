@@ -17,8 +17,10 @@ import {
 } from "lucide-react";
 import StatCard from "../components/StatCard";
 import StatusBadge from "../components/StatusBadge";
+import { getDonationChainProof } from "../lib/chainProof";
 import { api } from "../lib/api";
 import { getFeedItemName, getStatusLabel, shortText } from "../lib/labels";
+import { useAuthStore } from "../store/authStore";
 
 const heroImage = "/images/dashboard_bg.png";
 const homeStats = {
@@ -35,7 +37,8 @@ const web3Features = [
 
 export default function HomePage() {
   const { i18n, t } = useTranslation();
-  const [data, setData] = useState({ latestDonations: [] });
+  const user = useAuthStore((state) => state.user);
+  const [data, setData] = useState({ stats: {}, latestDonations: [] });
   const heroMediaRef = useRef(null);
 
   useEffect(() => {
@@ -117,7 +120,7 @@ export default function HomePage() {
 
       <section className="section-shell py-16">
         <div className="grid gap-4 md:grid-cols-3">
-          <StatCard icon={PackageCheck} label={t("home.cards.txProof")} value="XRPL Hash" hint={t("home.cards.txProofHint")} />
+          <StatCard icon={PackageCheck} label={t("home.cards.txProof")} value="鏈上 Hash" hint={t("home.cards.txProofHint")} />
           <StatCard icon={DatabaseZap} label={t("home.cards.proofStorage")} value="IPFS CID" hint={t("home.cards.proofStorageHint")} />
           <StatCard icon={Sparkles} label={t("home.cards.impactReward")} value="Token / NFT" hint={t("home.cards.impactRewardHint")} />
         </div>
@@ -152,48 +155,61 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="table-shell">
-            <table className="ledger-table">
+          <div className="table-shell overflow-x-hidden">
+            <table className="ledger-table min-w-0 table-fixed text-xs lg:text-sm [&_td]:px-3 [&_td]:py-4 [&_th]:px-3">
               <thead>
                 <tr>
-                  <th>{t("home.table.donationNo")}</th>
-                  <th>{t("home.table.goods")}</th>
-                  <th>{t("home.table.shelter")}</th>
-                  <th>{t("home.table.status")}</th>
-                  <th>XRPL Hash</th>
+                  <th className="w-[23%]">{t("home.table.donationNo")}</th>
+                  <th className="w-[21%]">{t("home.table.goods")}</th>
+                  <th className="w-[18%]">{t("home.table.shelter")}</th>
+                  <th className="w-[14%]">{t("home.table.status")}</th>
+                  <th>鏈上 Hash</th>
                 </tr>
               </thead>
               <tbody>
-                {data.latestDonations.map((donation) => (
-                  <tr key={donation.id}>
-                    <td className="font-mono font-bold">{donation.donationNo}</td>
-                    <td>{getFeedItemName(t, donation.feedItem)} / {donation.totalWeightKg} kg</td>
-                    <td>{donation.shelter?.name ?? t("common.autoAssign")}</td>
-                    <td><StatusBadge status={donation.status} label={getStatusLabel(t, donation.status, donation.statusLabel)} /></td>
-                    <td className="font-mono text-primary">{shortText(donation.xrplHash)}</td>
-                  </tr>
-                ))}
+                {data.latestDonations.map((donation) => {
+                  const chainProof = getDonationChainProof(donation);
+                  return (
+                    <tr key={donation.id}>
+                      <td className="break-all font-mono font-bold">{donation.donationNo}</td>
+                      <td className="break-words">{getFeedItemName(t, donation.feedItem)} / {donation.totalWeightKg} kg</td>
+                      <td className="break-words">{donation.shelter?.name ?? t("common.autoAssign")}</td>
+                      <td><StatusBadge status={donation.status} label={getStatusLabel(t, donation.status, donation.statusLabel)} /></td>
+                      <td className="break-all font-mono text-primary">
+                        {chainProof.explorerUrl ? (
+                          <a href={chainProof.explorerUrl} target="_blank" rel="noreferrer" className="hover:underline">
+                            {shortText(chainProof.hash)}
+                          </a>
+                        ) : (
+                          shortText(chainProof.hash)
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      <section className="section-shell pb-16">
-        <div className="panel warm-band grid gap-5 overflow-hidden p-6 md:grid-cols-[1fr_auto] md:items-center">
-          <div>
-            <div className="flex items-center gap-2 text-sm font-black text-primary">
-              <CheckCircle2 size={17} aria-hidden="true" />
-              {t("home.readyKicker")}
+      {!user ? (
+        <section className="section-shell pb-16">
+          <div className="panel warm-band grid gap-5 overflow-hidden p-6 md:grid-cols-[1fr_auto] md:items-center">
+            <div>
+              <div className="flex items-center gap-2 text-sm font-black text-primary">
+                <CheckCircle2 size={17} aria-hidden="true" />
+                {t("home.readyKicker")}
+              </div>
+              <h2 className="mt-2 font-display text-2xl font-black text-on-surface">{t("home.readyTitle")}</h2>
+              <p className="mt-2 text-on-surface-variant">{t("home.readyBody")}</p>
             </div>
-            <h2 className="mt-2 font-display text-2xl font-black text-on-surface">{t("home.readyTitle")}</h2>
-            <p className="mt-2 text-on-surface-variant">{t("home.readyBody")}</p>
+            <Link className="btn-primary" to="/auth">
+              {t("home.loginDemo")}
+            </Link>
           </div>
-          <Link className="btn-primary" to="/auth">
-            {t("home.loginDemo")}
-          </Link>
-        </div>
-      </section>
+        </section>
+      ) : null}
     </div>
   );
 }
