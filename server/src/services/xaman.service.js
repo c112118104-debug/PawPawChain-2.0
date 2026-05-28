@@ -100,7 +100,56 @@ export async function createTrustLinePayload({ account, issuerAddress, currency,
       },
       custom_meta: {
         identifier: "pawpawchain-trustline",
-        instruction: `建立 ${currency} TrustLine，讓 PawPawChain 可以發送 PAWPAW Token。`
+        instruction: Number(limit) === 0
+          ? `解除 ${currency} TrustLine，將持有上限設為 0。`
+          : `建立 ${currency} TrustLine，讓 PawPawChain 可以發送 PAWPAW Token。`
+      }
+    },
+    {
+      headers: {
+        "X-API-Key": env.xamanApiKey,
+        "X-API-Secret": env.xamanApiSecret
+      }
+    }
+  );
+
+  return {
+    uuid: response.data.uuid,
+    qrPng: response.data.refs.qr_png,
+    websocketStatus: response.data.refs.websocket_status,
+    next: response.data.next,
+    createdAt: new Date().toISOString()
+  };
+}
+
+export async function createReturnTokenPayload({ account, issuerAddress, currency, amount }) {
+  if (env.demoMode || !env.xamanApiKey || !env.xamanApiSecret) {
+    return demoPayload("pawpawchain-return-token-demo", {
+      account,
+      txid: `RETURNTOKEN${Date.now().toString(16).toUpperCase()}DEMO`
+    });
+  }
+
+  const response = await axios.post(
+    "https://xumm.app/api/v1/platform/payload",
+    {
+      txjson: {
+        TransactionType: "Payment",
+        Destination: issuerAddress,
+        Amount: {
+          currency,
+          issuer: issuerAddress,
+          value: String(amount)
+        }
+      },
+      options: {
+        submit: true,
+        expire: 10,
+        force_network: getForceNetwork()
+      },
+      custom_meta: {
+        identifier: "pawpawchain-return-token",
+        instruction: `將 ${amount} ${currency} 退回 PawPawChain issuer，讓 TrustLine 餘額歸零。`
       }
     },
     {

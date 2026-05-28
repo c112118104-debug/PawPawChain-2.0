@@ -65,6 +65,22 @@ authRouter.get("/me", requireAuth, (req, res) => {
   return res.json({ user: req.publicUser });
 });
 
+authRouter.patch("/profile", requireAuth, (req, res) => {
+  const name = String(req.body.name ?? "").trim();
+
+  if (!name) {
+    return res.status(400).json({ message: "請輸入顯示名稱。" });
+  }
+
+  if (name.length > 40) {
+    return res.status(400).json({ message: "顯示名稱最多 40 個字。" });
+  }
+
+  req.user.name = name;
+  saveRuntimeState();
+  return res.json({ user: publicUser(req.user) });
+});
+
 authRouter.post("/xaman/request", async (_req, res, next) => {
   try {
     const payload = await createSignInPayload();

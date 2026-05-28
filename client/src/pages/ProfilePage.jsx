@@ -37,10 +37,13 @@ const defaultAccountSettings = {
 };
 
 export default function ProfilePage() {
-  const { user, bindWallet } = useAuthStore();
+  const { user, bindWallet, updateProfile } = useAuthStore();
   const [activeTab, setActiveTab] = useState("profile");
   const [summary, setSummary] = useState(null);
   const [recentNfts, setRecentNfts] = useState([]);
+  const [displayName, setDisplayName] = useState(user?.name ?? "");
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [profileMessage, setProfileMessage] = useState("");
   const [walletAddress, setWalletAddress] = useState(user?.walletAddress ?? "");
   const [trustLine, setTrustLine] = useState(null);
   const [trustPayload, setTrustPayload] = useState(null);
@@ -61,6 +64,26 @@ export default function ProfilePage() {
     setAccountSettings(loadAccountSettings(user?.id));
     setSettingsSavedAt("");
   }, [user?.id]);
+
+  useEffect(() => {
+    setDisplayName(user?.name ?? "");
+    setProfileMessage("");
+  }, [user?.name]);
+
+  const saveProfile = async (event) => {
+    event.preventDefault();
+    setProfileSaving(true);
+    setProfileMessage("");
+
+    try {
+      await updateProfile({ name: displayName });
+      setProfileMessage("顯示名稱已更新。");
+    } catch (error) {
+      setProfileMessage(error.response?.data?.message ?? error.message ?? "更新失敗，請稍後再試。");
+    } finally {
+      setProfileSaving(false);
+    }
+  };
 
   const saveWallet = async (event) => {
     event.preventDefault();
@@ -83,10 +106,38 @@ export default function ProfilePage() {
     setTrustMessage("");
     try {
       const response = await api.post("/wallet/trustline/request");
-      setTrustPayload(response.data);
+      setTrustPayload({ ...response.data, type: "create", title: "建立 PAWPAW TrustLine" });
       setTrustMessage("請使用 Xaman App 掃描 QR Code 並簽署 TrustSet。");
     } catch (error) {
       setTrustMessage(error.response?.data?.message ?? "建立 TrustLine 請求失敗。");
+    } finally {
+      setTrustLoading(false);
+    }
+  };
+
+  const createReturnTokenRequest = async () => {
+    setTrustLoading(true);
+    setTrustMessage("");
+    try {
+      const response = await api.post("/wallet/pawpaw/return/request");
+      setTrustPayload({ ...response.data, type: "return", title: "退回 PAWPAW Token" });
+      setTrustMessage(`請使用 Xaman App 簽署，將 ${response.data.amount} PAWPAW 退回 issuer。`);
+    } catch (error) {
+      setTrustMessage(error.response?.data?.message ?? "建立 PAWPAW 退回請求失敗。");
+    } finally {
+      setTrustLoading(false);
+    }
+  };
+
+  const createRemoveTrustLineRequest = async () => {
+    setTrustLoading(true);
+    setTrustMessage("");
+    try {
+      const response = await api.post("/wallet/trustline/remove/request");
+      setTrustPayload({ ...response.data, type: "remove", title: "解除 PAWPAW TrustLine" });
+      setTrustMessage("請使用 Xaman App 簽署，將 PAWPAW TrustLine limit 設為 0。");
+    } catch (error) {
+      setTrustMessage(error.response?.data?.message ?? "建立 TrustLine 解除請求失敗。");
     } finally {
       setTrustLoading(false);
     }
@@ -96,7 +147,12 @@ export default function ProfilePage() {
     if (!trustPayload?.uuid) return;
     setTrustLoading(true);
     try {
-      const response = await api.post("/wallet/trustline/verify", { uuid: trustPayload.uuid });
+      const endpoint = trustPayload.type === "return"
+        ? "/wallet/pawpaw/return/verify"
+        : trustPayload.type === "remove"
+          ? "/wallet/trustline/remove/verify"
+          : "/wallet/trustline/verify";
+      const response = await api.post(endpoint, { uuid: trustPayload.uuid });
       if (response.status === 202 || response.data.signed === false) {
         setTrustMessage(response.data.message ?? "仍在等待 Xaman 簽署。");
       } else {
@@ -170,6 +226,10 @@ export default function ProfilePage() {
   const initials = user?.name?.slice(0, 1) ?? "P";
   const isXamanAccount = user?.email?.endsWith("@xaman.pawpaw");
   const activeLabel = accountTabs.find((tab) => tab.id === activeTab)?.label ?? "個人資料";
+  const trimmedDisplayName = displayName.trim();
+  const profileNameUnchanged = trimmedDisplayName === (user?.name ?? "");
+  const pawpawBalance = Number(trustLine?.balance ?? 0);
+  const hasPawpawBalance = pawpawBalance > 0;
   const earnedNfts = [...recentNfts]
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     .slice(0, 3);
@@ -213,6 +273,28 @@ export default function ProfilePage() {
                   </div>
                 </div>
 
+                <form className="mt-6 grid gap-2" onSubmit={saveProfile}>
+                  <label className="grid gap-2 text-sm font-bold">
+                    顯示名稱
+                    <input
+                      className="input"
+                      maxLength={40}
+                      value={displayName}
+                      onChange={(event) => setDisplayName(event.target.value)}
+                      placeholder="PawPawChain User"
+                    />
+                  </label>
+                  <button
+                    className="btn-primary w-fit"
+                    type="submit"
+                    disabled={profileSaving || !trimmedDisplayName || profileNameUnchanged}
+                  >
+                    <CheckCircle2 size={17} />
+                    {profileSaving ? "儲存中..." : "儲存名稱"}
+                  </button>
+                  {profileMessage ? <p className="text-sm font-bold text-primary">{profileMessage}</p> : null}
+                </form>
+
                 <div className="mt-6 grid gap-3">
                   {isXamanAccount ? (
                     <>
@@ -236,14 +318,14 @@ export default function ProfilePage() {
                 </div>
               </article>
 
-              <article className="panel flex h-full flex-col bg-white p-5 shadow-[0_18px_55px_rgba(31,54,36,0.12)] xl:col-span-7">
+              <article className="panel flex flex-col bg-white p-5 shadow-[0_18px_55px_rgba(31,54,36,0.12)] xl:col-span-7">
                 <div>
                   <h2 className="font-display text-2xl font-black text-on-surface">個人公益概覽</h2>
                 </div>
-                <div className="grid flex-1 gap-3 pt-5 md:grid-cols-3">
+                <div className="grid flex-1 auto-rows-fr gap-3 pt-5 md:grid-cols-2">
                   <ImpactMetric icon={Leaf} label="累積捐贈重量" value={summary?.totalWeightKg ?? 0} unit="kg" />
-                  <ImpactMetric icon={Coins} label="已獲得 Token" value={summary?.tokenBalance ?? 0} unit="PAW" />
                   <ImpactMetric icon={Award} label="NFT 徽章" value={summary?.nftCount ?? 0} unit="枚" />
+                  <ImpactMetric className="md:col-span-2" icon={Coins} label="已獲得 Token" value={summary?.tokenBalance ?? 0} unit="PAW" />
                 </div>
               </article>
 
@@ -336,8 +418,9 @@ export default function ProfilePage() {
                   <div className="mt-4 grid gap-4 rounded-xl border border-outline-variant bg-white/75 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
                     <img src={trustPayload.qrPng} alt="Xaman TrustLine QR Code" className="h-32 w-32 rounded-xl border border-outline-variant bg-white object-cover" />
                     <div className="text-sm text-on-surface-variant">
-                      <p className="font-black text-on-surface">使用 Xaman App 掃描</p>
+                      <p className="font-black text-on-surface">{trustPayload.title ?? "使用 Xaman App 掃描"}</p>
                       <p className="mt-1 break-all font-mono text-xs">Payload：{trustPayload.uuid}</p>
+                      {trustPayload.amount ? <p className="mt-1 text-xs">Amount：{trustPayload.amount} PAWPAW</p> : null}
                       <button className="btn-primary mt-3" type="button" onClick={verifyTrustLine} disabled={trustLoading}>
                         驗證簽署
                       </button>
@@ -356,7 +439,24 @@ export default function ProfilePage() {
                       建立 TrustLine
                     </button>
                   ) : null}
+                  {trustLine?.exists && hasPawpawBalance ? (
+                    <button className="btn-secondary" type="button" onClick={createReturnTokenRequest} disabled={trustLoading || !walletAddress}>
+                      <RefreshCw size={17} />
+                      退回 PAWPAW Token
+                    </button>
+                  ) : null}
+                  {trustLine?.exists && !hasPawpawBalance ? (
+                    <button className="btn-secondary" type="button" onClick={createRemoveTrustLineRequest} disabled={trustLoading || !walletAddress}>
+                      <QrCode size={17} />
+                      解除 TrustLine
+                    </button>
+                  ) : null}
                 </div>
+                {trustLine?.exists && hasPawpawBalance ? (
+                  <p className="mt-3 rounded-xl bg-white/70 px-3 py-2 text-xs font-bold text-on-surface-variant">
+                    解除 TrustLine 前，需要先把 PAWPAW 餘額退回或轉走。
+                  </p>
+                ) : null}
               </div>
             </article>
           ) : null}
@@ -511,19 +611,19 @@ function ProfileRow({ label, value }) {
   );
 }
 
-function ImpactMetric({ icon: Icon, label, value, unit }) {
+function ImpactMetric({ icon: Icon, label, value, unit, className = "" }) {
   return (
-    <div className="flex h-full min-h-[132px] flex-col rounded-xl border border-outline-variant bg-white p-4 shadow-[0_10px_28px_rgba(31,54,36,0.07)]">
-      <div>
-        <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-primary-fixed text-primary">
-          <Icon size={23} strokeWidth={2.2} />
+    <div className={`flex h-full min-h-[150px] flex-col rounded-xl border border-outline-variant bg-white p-4 shadow-[0_10px_28px_rgba(31,54,36,0.07)] ${className}`}>
+      <div className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-fixed text-primary">
+          <Icon size={21} strokeWidth={2.2} />
         </span>
-        <span className="text-sm font-black tracking-[0.08em] text-on-surface">
+        <span className="text-sm font-black text-on-surface">
           {label}
         </span>
       </div>
       <div className="flex flex-1 items-center justify-center">
-        <span className="whitespace-nowrap text-center font-display text-3xl font-black leading-none text-primary md:text-4xl">
+        <span className="block whitespace-nowrap text-center font-display text-3xl font-black leading-none text-primary md:text-4xl">
           {value}
           <small className="ml-1 text-base md:text-lg">{unit}</small>
         </span>

@@ -44,8 +44,12 @@ shelterRouter.patch("/donations/:id/status", requireAuth, requireRole("SHELTER_A
     return res.status(404).json({ message: "找不到捐贈紀錄。" });
   }
 
-  const allowed = ["PENDING", "DONATED", "PROCESSING", "SHIPPING", "DELIVERED", "ON_CHAIN", "REWARDED"];
-  if (!allowed.includes(status)) {
+  const adminAllowed = ["PENDING", "DONATED", "PROCESSING", "SHIPPING", "DELIVERED", "ON_CHAIN", "REWARDED"];
+  const shelterAllowed = ["PROCESSING", "SHIPPING", "DELIVERED"];
+  const allowed = req.user.role === "ADMIN" ? adminAllowed : shelterAllowed;
+  const isKeepingCurrentStatus = status === donation.status;
+
+  if (!isKeepingCurrentStatus && !allowed.includes(status)) {
     return res.status(400).json({ message: "無效的狀態。" });
   }
 

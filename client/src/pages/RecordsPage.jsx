@@ -14,7 +14,7 @@ function DonationTimeline({ donation }) {
   const currentIndex = timelineIndexByStatus[donation.status] ?? 0;
 
   return (
-    <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+    <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
       {donationSteps.map((item, index) => {
         const done = index <= currentIndex;
         return (

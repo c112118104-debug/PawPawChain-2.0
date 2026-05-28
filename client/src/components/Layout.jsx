@@ -8,7 +8,6 @@ import {
   LogOut,
   Menu,
   SearchCheck,
-  ShieldCheck,
   Trophy,
   UserRound,
   WalletCards
@@ -46,9 +45,7 @@ export default function Layout() {
       <header className="fixed left-0 top-0 z-50 w-full border-b border-outline-variant/40 bg-surface/85 shadow-sm backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <Link to="/" className="flex shrink-0 items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-on-primary shadow-soft">
-              <ShieldCheck size={21} />
-            </div>
+            <img src="/images/Logo.png" alt="PawPawChain Logo" className="h-12 w-12 rounded-xl object-contain shadow-soft" />
             <div>
               <p className="font-display text-xl font-black leading-tight text-primary">PawPawChain</p>
               <p className="hidden text-xs font-bold text-on-surface-variant sm:block">浪浪飼料捐贈與鏈上憑證</p>

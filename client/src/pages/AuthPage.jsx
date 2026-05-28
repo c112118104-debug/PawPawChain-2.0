@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { KeyRound, Lock, QrCode, ShieldCheck, UserPlus, WalletCards } from "lucide-react";
+import { KeyRound, Lock, QrCode, UserPlus, WalletCards } from "lucide-react";
 import { api } from "../lib/api";
 import { useAuthStore } from "../store/authStore";
 
@@ -48,7 +48,7 @@ export default function AuthPage() {
       <div className="relative z-10 w-full max-w-md rounded-2xl border border-primary/25 bg-white/95 p-6 shadow-[0_28px_90px_rgba(15,36,20,0.35)] ring-1 ring-white/80 sm:p-8">
         <div>
           <div className="mb-6 flex items-center gap-2">
-            <ShieldCheck className="text-primary" size={36} />
+            <img src="/images/Logo.png" alt="PawPawChain Logo" className="h-12 w-12 rounded-xl object-contain shadow-sm" />
             <p className="font-display text-2xl font-black text-primary">PawPawChain</p>
           </div>
           <h1 className="font-display text-3xl font-black text-on-surface">{mode === "login" ? "歡迎回來" : "建立公益帳號"}</h1>

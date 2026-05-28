@@ -19,8 +19,7 @@ export const donationSteps = [
   { status: "ON_CHAIN", label: "寫入 XRPL" },
   { status: "PROCESSING", label: "收容所整理" },
   { status: "SHIPPING", label: "配送中" },
-  { status: "DELIVERED", label: "物資送達" },
-  { status: "REWARDED", label: "獎勵發放" }
+  { status: "DELIVERED", label: "物資送達" }
 ];
 
 export const badgeTitles = {

@@ -59,6 +59,12 @@ export const useAuthStore = create((set, get) => ({
     const token = get().token;
     get().setSession({ user: response.data.user, token });
   },
+  updateProfile: async (payload) => {
+    const response = await api.patch("/auth/profile", payload);
+    const token = get().token;
+    get().setSession({ user: response.data.user, token });
+    return response.data.user;
+  },
   logout: () => {
     localStorage.removeItem("pawpaw-user");
     localStorage.removeItem("pawpaw-token");

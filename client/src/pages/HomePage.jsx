@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -41,32 +41,64 @@ const web3Features = [
 
 export default function HomePage() {
   const [data, setData] = useState({ stats: {}, latestDonations: [] });
+  const heroMediaRef = useRef(null);
 
   useEffect(() => {
     api.get("/public/stats").then((response) => setData(response.data));
   }, []);
 
+  const moveHeroMedia = (event) => {
+    if (
+      !heroMediaRef.current ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      window.matchMedia("(pointer: coarse)").matches ||
+      window.matchMedia("(max-width: 767px)").matches
+    ) {
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 18;
+    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 14;
+    heroMediaRef.current.style.setProperty("--hero-parallax-x", `${x}px`);
+    heroMediaRef.current.style.setProperty("--hero-parallax-y", `${y}px`);
+  };
+
+  const resetHeroMedia = () => {
+    if (!heroMediaRef.current) return;
+    heroMediaRef.current.style.setProperty("--hero-parallax-x", "0px");
+    heroMediaRef.current.style.setProperty("--hero-parallax-y", "0px");
+  };
+
   return (
     <div>
-      <section className="relative flex min-h-[86vh] items-center overflow-hidden pt-24">
-        <div className="absolute inset-0">
-          <img src={heroImage} alt="溫暖的浪浪救援背景" className="h-full w-full object-cover" />
+      <section
+        className="relative flex min-h-[86vh] items-center overflow-hidden pt-24"
+        onPointerMove={moveHeroMedia}
+        onPointerLeave={resetHeroMedia}
+      >
+        <div ref={heroMediaRef} className="absolute inset-0">
+          <img src={heroImage} alt="溫暖的浪浪救援背景" className="home-hero-image h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/58 to-background/8" />
         </div>
         <div className="section-shell relative z-10 w-full py-16">
           <div className="max-w-2xl space-y-6">
-            <p className="eyebrow">
+            <p className="eyebrow hero-reveal" style={{ "--reveal-delay": "0.1s" }}>
               <ShieldCheck size={14} />
               XRPL Verified Impact
             </p>
             <h1 className="font-display text-5xl font-black leading-tight text-on-background md:text-7xl">
-              每一份愛心
-              <span className="block text-primary">都有跡可循。</span>
+              <span className="hero-reveal block" style={{ "--reveal-delay": "0.28s" }}>
+                每一份愛心
+              </span>
+              <span className="hero-reveal block text-primary" style={{ "--reveal-delay": "0.44s" }}>
+                都有跡可循。
+              </span>
             </h1>
-            <p className="max-w-xl text-lg leading-8 text-on-surface-variant">
+            <p className="hero-reveal max-w-xl text-lg leading-8 text-on-surface-variant" style={{ "--reveal-delay": "0.62s" }}>
               PawPawChain 把浪浪飼料捐贈、收容所簽收、IPFS 憑證與 XRPL 鏈上紀錄整合在同一個流程，讓善意可驗證、可追蹤、可被看見。
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className="hero-reveal flex flex-wrap gap-3" style={{ "--reveal-delay": "0.8s" }}>
               <Link className="btn-primary" to="/donate">
                 <HeartHandshake size={18} />
                 開始捐贈
@@ -85,17 +117,23 @@ export default function HomePage() {
         <div className="panel grid overflow-hidden md:grid-cols-3 md:divide-x md:divide-outline-variant">
           <div className="p-8 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">累計捐贈</p>
-            <p className="mt-2 font-display text-5xl font-black text-primary">{data.stats.totalWeightKg ?? 0}</p>
+            <p className="mt-2 font-display text-5xl font-black text-primary">
+              <AnimatedNumber value={data.stats.totalWeightKg ?? 0} />
+            </p>
             <p className="mt-1 text-sm text-on-surface-variant">kg 飼料</p>
           </div>
           <div className="p-8 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">愛心會員</p>
-            <p className="mt-2 font-display text-5xl font-black text-primary">{data.stats.donorCount ?? 0}</p>
+            <p className="mt-2 font-display text-5xl font-black text-primary">
+              <AnimatedNumber value={data.stats.donorCount ?? 0} />
+            </p>
             <p className="mt-1 text-sm text-on-surface-variant">位參與者</p>
           </div>
           <div className="p-8 text-center">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">合作收容所</p>
-            <p className="mt-2 font-display text-5xl font-black text-primary">{data.stats.shelterCount ?? 0}</p>
+            <p className="mt-2 font-display text-5xl font-black text-primary">
+              <AnimatedNumber value={data.stats.shelterCount ?? 0} />
+            </p>
             <p className="mt-1 text-sm text-on-surface-variant">個站點</p>
           </div>
         </div>
@@ -183,5 +221,74 @@ export default function HomePage() {
         </div>
       </section>
     </div>
+  );
+}
+
+function AnimatedNumber({ value }) {
+  const numberRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [displayValue, setDisplayValue] = useState(0);
+  const targetValue = Number(value) || 0;
+
+  useEffect(() => {
+    const node = numberRef.current;
+    if (!node) return undefined;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      setIsVisible(true);
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.45 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!isVisible) return undefined;
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplayValue(targetValue);
+      return undefined;
+    }
+
+    let frameId = 0;
+    const startedAt = performance.now();
+    const duration = 1100;
+
+    const tick = (now) => {
+      const progress = Math.min((now - startedAt) / duration, 1);
+      const easedProgress = 1 - Math.pow(1 - progress, 3);
+      setDisplayValue(targetValue * easedProgress);
+
+      if (progress < 1) {
+        frameId = requestAnimationFrame(tick);
+      } else {
+        setDisplayValue(targetValue);
+      }
+    };
+
+    setDisplayValue(0);
+    frameId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frameId);
+  }, [isVisible, targetValue]);
+
+  const formatterOptions = Number.isInteger(targetValue)
+    ? { maximumFractionDigits: 0 }
+    : { minimumFractionDigits: 1, maximumFractionDigits: 1 };
+
+  return (
+    <span ref={numberRef}>
+      {displayValue.toLocaleString("zh-TW", formatterOptions)}
+    </span>
   );
 }
