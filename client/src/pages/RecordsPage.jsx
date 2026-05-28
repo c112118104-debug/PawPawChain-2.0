@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Camera, CheckCircle2, FileText, Hash, RefreshCw, ShieldCheck } from "lucide-react";
 import PageHero from "../components/PageHero";
 import StatusBadge from "../components/StatusBadge";
 import { api, uploadUrl } from "../lib/api";
-import { donationSteps } from "../lib/labels";
+import { donationSteps, getFeedItemName, getStatusLabel } from "../lib/labels";
 
 const timelineIndexByStatus = donationSteps.reduce((acc, item, index) => {
   acc[item.status] = index;
@@ -11,6 +12,7 @@ const timelineIndexByStatus = donationSteps.reduce((acc, item, index) => {
 }, {});
 
 function DonationTimeline({ donation }) {
+  const { t } = useTranslation();
   const currentIndex = timelineIndexByStatus[donation.status] ?? 0;
 
   return (
@@ -27,7 +29,7 @@ function DonationTimeline({ donation }) {
             <div className="mb-1 text-[11px] opacity-75">STEP {String(index + 1).padStart(2, "0")}</div>
             <div className="flex items-center gap-1">
               {done ? <CheckCircle2 size={14} /> : <span className="h-3.5 w-3.5 rounded-full border border-current" />}
-              {item.label}
+              {t(item.labelKey)}
             </div>
           </div>
         );
@@ -37,6 +39,7 @@ function DonationTimeline({ donation }) {
 }
 
 export default function RecordsPage() {
+  const { t } = useTranslation();
   const [donations, setDonations] = useState([]);
   const [busyRewardId, setBusyRewardId] = useState(null);
   const [retryErrors, setRetryErrors] = useState({});
@@ -58,7 +61,7 @@ export default function RecordsPage() {
     } catch (error) {
       setRetryErrors((current) => ({
         ...current,
-        [rewardId]: error.response?.data?.message ?? "重試失敗，請稍後再試。"
+        [rewardId]: error.response?.data?.message ?? t("records.retryFailed")
       }));
     } finally {
       setBusyRewardId(null);
@@ -67,12 +70,7 @@ export default function RecordsPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow="My Donation Proof"
-        icon={ShieldCheck}
-        title="我的捐贈紀錄"
-        description="保存每一筆捐贈的流程、收容所回報、IPFS 憑證與 XRPL Hash。"
-      />
+      <PageHero eyebrow={t("records.eyebrow")} icon={ShieldCheck} title={t("records.heroTitle")} description={t("records.heroDescription")} />
 
       <section className="section-shell py-12">
         <div className="grid gap-4">
@@ -82,23 +80,23 @@ export default function RecordsPage() {
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="font-display text-xl font-black">{donation.donationNo}</h2>
-                    <StatusBadge status={donation.status} label={donation.statusLabel} />
+                    <StatusBadge status={donation.status} label={getStatusLabel(t, donation.status, donation.statusLabel)} />
                   </div>
                   <div className="mt-4 grid gap-3 text-sm md:grid-cols-2">
-                    <p><span className="text-on-surface-variant">捐贈日期：</span>{donation.createdAt.slice(0, 10)}</p>
-                    <p><span className="text-on-surface-variant">品項：</span>{donation.feedItem?.name}</p>
-                    <p><span className="text-on-surface-variant">重量：</span>{donation.totalWeightKg} kg</p>
-                    <p><span className="text-on-surface-variant">收容所：</span>{donation.shelter?.name ?? "自動分配"}</p>
+                    <p><span className="text-on-surface-variant">{t("records.donationDate")}</span>{donation.createdAt.slice(0, 10)}</p>
+                    <p><span className="text-on-surface-variant">{t("records.item")}</span>{getFeedItemName(t, donation.feedItem)}</p>
+                    <p><span className="text-on-surface-variant">{t("records.weight")}</span>{donation.totalWeightKg} kg</p>
+                    <p><span className="text-on-surface-variant">{t("records.shelter")}</span>{donation.shelter?.name ?? t("common.autoAssign")}</p>
                   </div>
 
                   <DonationTimeline donation={donation} />
 
                   <div className="mt-4 grid gap-2 text-sm">
-                    <p className="break-all"><span className="text-on-surface-variant">IPFS 憑證：</span>{donation.metadataUri ?? "尚未建立"}</p>
-                    <p className="break-all"><span className="text-on-surface-variant">XRPL Hash：</span>{donation.xrplHash ?? "尚未上鏈"}</p>
+                    <p className="break-all"><span className="text-on-surface-variant">{t("records.ipfsProof")}</span>{donation.metadataUri ?? t("common.notCreated")}</p>
+                    <p className="break-all"><span className="text-on-surface-variant">XRPL Hash：</span>{donation.xrplHash ?? t("common.notOnChain")}</p>
                     <p>
-                      <span className="text-on-surface-variant">獎勵狀態：</span>
-                      {donation.rewards?.length ? "已建立獎勵紀錄" : "尚未建立獎勵"}
+                      <span className="text-on-surface-variant">{t("records.rewardStatus")}</span>
+                      {donation.rewards?.length ? t("records.rewardCreated") : t("records.rewardNotCreated")}
                     </p>
                   </div>
 
@@ -107,8 +105,8 @@ export default function RecordsPage() {
                       {donation.rewards.map((reward) => (
                         <div key={reward.id} className="rounded-xl border border-outline-variant bg-surface-container-low p-3 text-sm">
                           <p className="font-black text-on-surface">{reward.type === "TOKEN" ? `PAWPAW Token ${reward.amount}` : reward.nftName}</p>
-                          <p className="mt-1 text-xs text-on-surface-variant">狀態：{reward.status}</p>
-                          {reward.errorMessage ? <p className="mt-1 text-xs text-error">錯誤：{reward.errorMessage}</p> : null}
+                          <p className="mt-1 text-xs text-on-surface-variant">{t("records.rewardStatusLine", { status: getStatusLabel(t, reward.status, reward.status) })}</p>
+                          {reward.errorMessage ? <p className="mt-1 text-xs text-error">{t("records.errorLine", { message: reward.errorMessage })}</p> : null}
                           {retryErrors[reward.id] ? <p className="mt-1 text-xs text-error">{retryErrors[reward.id]}</p> : null}
                           {reward.status === "PENDING" || reward.errorMessage ? (
                             <button
@@ -118,7 +116,7 @@ export default function RecordsPage() {
                               onClick={() => handleRetryReward(reward.id)}
                             >
                               <RefreshCw size={14} />
-                              {busyRewardId === reward.id ? "重試中..." : "重試"}
+                              {busyRewardId === reward.id ? t("common.retrying") : t("common.retry")}
                             </button>
                           ) : null}
                         </div>
@@ -144,23 +142,23 @@ export default function RecordsPage() {
 
                 <div className="h-56 w-full overflow-hidden rounded-xl border border-outline-variant bg-surface-container lg:h-64 lg:w-[260px]">
                   {donation.receiptPhotoUrl ? (
-                    <img src={uploadUrl(donation.receiptPhotoUrl)} alt="收容所簽收照片" className="h-full w-full object-cover" />
+                    <img src={uploadUrl(donation.receiptPhotoUrl)} alt={t("records.receiptAlt")} className="h-full w-full object-cover" />
                   ) : (
                     <div className="flex h-full w-full flex-col items-center justify-center gap-3 px-4 text-center text-sm text-on-surface-variant">
                       <Camera className="text-primary" size={34} />
-                      等待收容所上傳照片
+                      {t("records.waitingPhoto")}
                     </div>
                   )}
                 </div>
               </div>
               {donation.shelterNote ? (
                 <div className="border-t border-outline-variant bg-surface-container-low px-5 py-3 text-sm text-on-surface-variant">
-                  <span className="font-black text-on-surface">收容所備註：</span>{donation.shelterNote}
+                  <span className="font-black text-on-surface">{t("records.shelterNote")}</span>{donation.shelterNote}
                 </div>
               ) : null}
             </article>
           ))}
-          {donations.length === 0 ? <div className="panel p-8 text-center text-on-surface-variant">目前沒有捐贈紀錄，完成第一筆捐贈後會顯示在這裡。</div> : null}
+          {donations.length === 0 ? <div className="panel p-8 text-center text-on-surface-variant">{t("records.empty")}</div> : null}
         </div>
       </section>
     </>

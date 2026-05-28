@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -10,36 +11,23 @@ import {
   PackageCheck,
   SearchCheck,
   ShieldCheck,
-  Sparkles,
-  UsersRound,
-  Warehouse
+  Sparkles
 } from "lucide-react";
 import StatCard from "../components/StatCard";
 import StatusBadge from "../components/StatusBadge";
 import { api } from "../lib/api";
-import { shortText } from "../lib/labels";
+import { getFeedItemName, getStatusLabel, shortText } from "../lib/labels";
 
 const heroImage = "/images/dashboard_bg.png";
 
 const web3Features = [
-  {
-    icon: DatabaseZap,
-    title: "XRPL Testnet 透明帳本",
-    body: "每筆捐贈產生可追蹤的交易雜湊，讓捐贈流程從付款到送達都有鏈上線索。"
-  },
-  {
-    icon: Blocks,
-    title: "Pinata / IPFS 憑證保存",
-    body: "捐贈 metadata 與收容所回報被保存成不可任意竄改的公益憑證。"
-  },
-  {
-    icon: Award,
-    title: "PAWPAW Token 與 NFT 徽章",
-    body: "完成捐贈後回饋 PAWPAW Token，重要里程碑會獲得可收藏的感謝 NFT。"
-  }
+  { icon: DatabaseZap, titleKey: "home.features.ledgerTitle", bodyKey: "home.features.ledgerBody" },
+  { icon: Blocks, titleKey: "home.features.ipfsTitle", bodyKey: "home.features.ipfsBody" },
+  { icon: Award, titleKey: "home.features.rewardTitle", bodyKey: "home.features.rewardBody" }
 ];
 
 export default function HomePage() {
+  const { i18n, t } = useTranslation();
   const [data, setData] = useState({ stats: {}, latestDonations: [] });
   const heroMediaRef = useRef(null);
 
@@ -72,41 +60,37 @@ export default function HomePage() {
 
   return (
     <div>
-      <section
-        className="relative flex min-h-[86vh] items-center overflow-hidden pt-24"
-        onPointerMove={moveHeroMedia}
-        onPointerLeave={resetHeroMedia}
-      >
+      <section className="relative flex min-h-[86vh] items-center overflow-hidden pt-24" onPointerMove={moveHeroMedia} onPointerLeave={resetHeroMedia}>
         <div ref={heroMediaRef} className="absolute inset-0">
-          <img src={heroImage} alt="溫暖的浪浪救援背景" className="home-hero-image h-full w-full object-cover" />
+          <img src={heroImage} alt={t("home.heroAlt")} className="home-hero-image h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/58 to-background/8" />
         </div>
         <div className="section-shell relative z-10 w-full py-16">
           <div className="max-w-2xl space-y-6">
             <p className="eyebrow hero-reveal" style={{ "--reveal-delay": "0.1s" }}>
               <ShieldCheck size={14} />
-              XRPL Verified Impact
+              {t("home.eyebrow")}
             </p>
             <h1 className="font-display text-5xl font-black leading-tight text-on-background md:text-7xl">
               <span className="hero-reveal block" style={{ "--reveal-delay": "0.28s" }}>
-                每一份愛心
+                {t("home.headline1")}
               </span>
               <span className="hero-reveal block text-primary" style={{ "--reveal-delay": "0.44s" }}>
-                都有跡可循。
+                {t("home.headline2")}
               </span>
             </h1>
             <p className="hero-reveal max-w-xl text-lg leading-8 text-on-surface-variant" style={{ "--reveal-delay": "0.62s" }}>
-              PawPawChain 把浪浪飼料捐贈、收容所簽收、IPFS 憑證與 XRPL 鏈上紀錄整合在同一個流程，讓善意可驗證、可追蹤、可被看見。
+              {t("home.description")}
             </p>
             <div className="hero-reveal flex flex-wrap gap-3" style={{ "--reveal-delay": "0.8s" }}>
               <Link className="btn-primary" to="/donate">
                 <HeartHandshake size={18} />
-                開始捐贈
+                {t("home.startDonate")}
                 <ArrowRight size={17} />
               </Link>
               <Link className="btn-secondary" to="/transparency">
                 <SearchCheck size={18} />
-                查看透明帳本
+                {t("home.viewLedger")}
               </Link>
             </div>
           </div>
@@ -115,47 +99,29 @@ export default function HomePage() {
 
       <section className="section-shell relative z-20 -mt-12">
         <div className="panel grid overflow-hidden md:grid-cols-3 md:divide-x md:divide-outline-variant">
-          <div className="p-8 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">累計捐贈</p>
-            <p className="mt-2 font-display text-5xl font-black text-primary">
-              <AnimatedNumber value={data.stats.totalWeightKg ?? 0} />
-            </p>
-            <p className="mt-1 text-sm text-on-surface-variant">kg 飼料</p>
-          </div>
-          <div className="p-8 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">愛心會員</p>
-            <p className="mt-2 font-display text-5xl font-black text-primary">
-              <AnimatedNumber value={data.stats.donorCount ?? 0} />
-            </p>
-            <p className="mt-1 text-sm text-on-surface-variant">位參與者</p>
-          </div>
-          <div className="p-8 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">合作收容所</p>
-            <p className="mt-2 font-display text-5xl font-black text-primary">
-              <AnimatedNumber value={data.stats.shelterCount ?? 0} />
-            </p>
-            <p className="mt-1 text-sm text-on-surface-variant">個站點</p>
-          </div>
+          <HomeStat label={t("home.stats.totalDonation")} value={data.stats.totalWeightKg ?? 0} unit={t("home.stats.feedKg")} locale={i18n.language} />
+          <HomeStat label={t("home.stats.members")} value={data.stats.donorCount ?? 0} unit={t("home.stats.participants")} locale={i18n.language} />
+          <HomeStat label={t("home.stats.shelters")} value={data.stats.shelterCount ?? 0} unit={t("home.stats.sites")} locale={i18n.language} />
         </div>
       </section>
 
       <section className="section-shell py-16">
         <div className="grid gap-4 md:grid-cols-3">
-          <StatCard icon={PackageCheck} label="交易證明" value="XRPL Hash" hint="每筆公開捐贈都可以透過交易雜湊回查。" />
-          <StatCard icon={DatabaseZap} label="憑證保存" value="IPFS CID" hint="metadata 與回報資訊以 IPFS 方式留存。" />
-          <StatCard icon={Sparkles} label="公益獎勵" value="Token / NFT" hint="完成捐贈後回饋平台公益里程碑。" />
+          <StatCard icon={PackageCheck} label={t("home.cards.txProof")} value="XRPL Hash" hint={t("home.cards.txProofHint")} />
+          <StatCard icon={DatabaseZap} label={t("home.cards.proofStorage")} value="IPFS CID" hint={t("home.cards.proofStorageHint")} />
+          <StatCard icon={Sparkles} label={t("home.cards.impactReward")} value="Token / NFT" hint={t("home.cards.impactRewardHint")} />
         </div>
       </section>
 
       <section className="soft-band border-y border-outline-variant/50">
         <div className="section-shell grid gap-5 py-16 lg:grid-cols-3">
           {web3Features.map((feature) => (
-            <article key={feature.title} className="panel card-hover p-6">
+            <article key={feature.titleKey} className="panel card-hover p-6">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary text-on-primary">
                 <feature.icon size={24} />
               </div>
-              <h2 className="mt-5 font-display text-2xl font-black">{feature.title}</h2>
-              <p className="mt-3 leading-7 text-on-surface-variant">{feature.body}</p>
+              <h2 className="mt-5 font-display text-2xl font-black">{t(feature.titleKey)}</h2>
+              <p className="mt-3 leading-7 text-on-surface-variant">{t(feature.bodyKey)}</p>
             </article>
           ))}
         </div>
@@ -166,14 +132,12 @@ export default function HomePage() {
           <div>
             <p className="eyebrow">
               <SearchCheck size={14} />
-              Impact Ledger
+              {t("home.ledgerEyebrow")}
             </p>
-            <h2 className="mt-4 font-display text-4xl font-black">近期鏈上紀錄</h2>
-            <p className="mt-4 leading-8 text-on-surface-variant">
-              公開帳本保留捐贈摘要、XRPL Hash 與 IPFS metadata，方便捐贈者與收容所一起查核。
-            </p>
+            <h2 className="mt-4 font-display text-4xl font-black">{t("home.recentTitle")}</h2>
+            <p className="mt-4 leading-8 text-on-surface-variant">{t("home.recentDescription")}</p>
             <Link className="btn-secondary mt-6" to="/transparency">
-              前往透明帳本
+              {t("home.goLedger")}
               <ArrowRight size={17} />
             </Link>
           </div>
@@ -182,10 +146,10 @@ export default function HomePage() {
             <table className="ledger-table">
               <thead>
                 <tr>
-                  <th>捐贈編號</th>
-                  <th>物資</th>
-                  <th>收容所</th>
-                  <th>狀態</th>
+                  <th>{t("home.table.donationNo")}</th>
+                  <th>{t("home.table.goods")}</th>
+                  <th>{t("home.table.shelter")}</th>
+                  <th>{t("home.table.status")}</th>
                   <th>XRPL Hash</th>
                 </tr>
               </thead>
@@ -193,9 +157,9 @@ export default function HomePage() {
                 {data.latestDonations.map((donation) => (
                   <tr key={donation.id}>
                     <td className="font-mono font-bold">{donation.donationNo}</td>
-                    <td>{donation.feedItem?.name} / {donation.totalWeightKg} kg</td>
-                    <td>{donation.shelter?.name ?? "自動分配"}</td>
-                    <td><StatusBadge status={donation.status} label={donation.statusLabel} /></td>
+                    <td>{getFeedItemName(t, donation.feedItem)} / {donation.totalWeightKg} kg</td>
+                    <td>{donation.shelter?.name ?? t("common.autoAssign")}</td>
+                    <td><StatusBadge status={donation.status} label={getStatusLabel(t, donation.status, donation.statusLabel)} /></td>
                     <td className="font-mono text-primary">{shortText(donation.xrplHash)}</td>
                   </tr>
                 ))}
@@ -210,13 +174,13 @@ export default function HomePage() {
           <div>
             <div className="flex items-center gap-2 text-sm font-black text-primary">
               <CheckCircle2 size={17} />
-              Demo Ready
+              {t("home.readyKicker")}
             </div>
-            <h2 className="mt-2 font-display text-2xl font-black text-on-surface">準備好體驗 Web3 公益捐贈了嗎？</h2>
-            <p className="mt-2 text-on-surface-variant">使用 demo 帳號或 Xaman 流程登入，即可試走完整捐贈與憑證流程。</p>
+            <h2 className="mt-2 font-display text-2xl font-black text-on-surface">{t("home.readyTitle")}</h2>
+            <p className="mt-2 text-on-surface-variant">{t("home.readyBody")}</p>
           </div>
           <Link className="btn-primary" to="/auth">
-            登入體驗
+            {t("home.loginDemo")}
           </Link>
         </div>
       </section>
@@ -224,7 +188,19 @@ export default function HomePage() {
   );
 }
 
-function AnimatedNumber({ value }) {
+function HomeStat({ label, value, unit, locale }) {
+  return (
+    <div className="p-8 text-center">
+      <p className="text-xs font-bold uppercase tracking-[0.14em] text-on-surface-variant">{label}</p>
+      <p className="mt-2 font-display text-5xl font-black text-primary">
+        <AnimatedNumber value={value} locale={locale} />
+      </p>
+      <p className="mt-1 text-sm text-on-surface-variant">{unit}</p>
+    </div>
+  );
+}
+
+function AnimatedNumber({ value, locale }) {
   const numberRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
   const [displayValue, setDisplayValue] = useState(0);
@@ -288,7 +264,7 @@ function AnimatedNumber({ value }) {
 
   return (
     <span ref={numberRef}>
-      {displayValue.toLocaleString("zh-TW", formatterOptions)}
+      {displayValue.toLocaleString(locale, formatterOptions)}
     </span>
   );
 }

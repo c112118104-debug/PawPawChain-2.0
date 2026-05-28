@@ -1,4 +1,5 @@
-import { statusLabels } from "../lib/labels";
+import { useTranslation } from "react-i18next";
+import { getStatusLabel } from "../lib/labels";
 
 const tone = {
   PENDING: "bg-secondary-container text-on-secondary-container",
@@ -17,9 +18,11 @@ const tone = {
 };
 
 export default function StatusBadge({ status, label }) {
+  const { t } = useTranslation();
+
   return (
     <span className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${tone[status] ?? "bg-surface-container text-on-surface-variant"}`}>
-      {label ?? statusLabels[status] ?? status}
+      {label ?? getStatusLabel(t, status, status)}
     </span>
   );
 }

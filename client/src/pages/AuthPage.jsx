@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { KeyRound, Lock, QrCode, UserPlus, WalletCards } from "lucide-react";
 import { api } from "../lib/api";
@@ -7,6 +8,7 @@ import { useAuthStore } from "../store/authStore";
 const authBackground = "/images/spin3_cat.gif";
 
 export default function AuthPage() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const { login, register, setSession, loading, error } = useAuthStore();
   const [mode, setMode] = useState("login");
@@ -51,20 +53,18 @@ export default function AuthPage() {
             <img src="/images/Logo.png" alt="PawPawChain Logo" className="h-12 w-12 rounded-xl object-contain shadow-sm" />
             <p className="font-display text-2xl font-black text-primary">PawPawChain</p>
           </div>
-          <h1 className="font-display text-3xl font-black text-on-surface">{mode === "login" ? "歡迎回來" : "建立公益帳號"}</h1>
-          <p className="mt-2 text-sm leading-6 text-on-surface-variant">
-            使用 demo 帳號登入，或透過 Xaman 錢包建立 XRPL 測試環境的公益身份。
-          </p>
+          <h1 className="font-display text-3xl font-black text-on-surface">{mode === "login" ? t("auth.welcomeBack") : t("auth.createAccount")}</h1>
+          <p className="mt-2 text-sm leading-6 text-on-surface-variant">{t("auth.intro")}</p>
         </div>
 
         <div className="mt-8 flex gap-2 rounded-full border border-outline-variant bg-white p-1">
           <button className={mode === "login" ? "btn-primary flex-1" : "btn-secondary flex-1 border-0 shadow-none"} type="button" onClick={() => setMode("login")}>
             <KeyRound size={17} />
-            登入
+            {t("auth.login")}
           </button>
           <button className={mode === "register" ? "btn-primary flex-1" : "btn-secondary flex-1 border-0 shadow-none"} type="button" onClick={() => setMode("register")}>
             <UserPlus size={17} />
-            註冊
+            {t("auth.register")}
           </button>
         </div>
 
@@ -72,26 +72,26 @@ export default function AuthPage() {
           {mode === "register" ? (
             <>
               <label className="grid gap-2 text-sm font-bold">
-                姓名
+                {t("auth.name")}
                 <input className="input" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
               </label>
               <label className="grid gap-2 text-sm font-bold">
-                手機號碼
+                {t("auth.phone")}
                 <input className="input" value={form.phone} onChange={(event) => setForm({ ...form, phone: event.target.value })} />
               </label>
             </>
           ) : null}
           <label className="grid gap-2 text-sm font-bold">
-            電子郵件
+            {t("auth.email")}
             <input className="input" type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
           </label>
           <label className="grid gap-2 text-sm font-bold">
-            密碼
+            {t("auth.password")}
             <input className="input" type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required />
           </label>
           {error ? <p className="rounded-xl bg-error-container px-4 py-3 text-sm font-bold text-error">{error}</p> : null}
           <button className="btn-primary w-full" type="submit" disabled={loading}>
-            {mode === "login" ? "登入 PawPawChain" : "建立帳號"}
+            {mode === "login" ? t("auth.loginAction") : t("auth.createAccountAction")}
           </button>
         </form>
 
@@ -100,24 +100,24 @@ export default function AuthPage() {
             <div className="w-full border-t border-outline-variant" />
           </div>
           <div className="relative flex justify-center text-xs font-bold">
-            <span className="bg-white px-4 text-on-surface-variant">或使用錢包登入</span>
+            <span className="bg-white px-4 text-on-surface-variant">{t("auth.walletDivider")}</span>
           </div>
         </div>
 
         <button className="btn-secondary w-full" type="button" onClick={createXamanRequest} disabled={loading}>
           <WalletCards size={18} />
-          建立 Xaman 登入請求
+          {t("auth.createXamanRequest")}
         </button>
 
         {xamanPayload ? (
           <div className="panel mt-4 grid gap-4 p-4 sm:grid-cols-[auto_1fr] sm:items-center">
             <img src={xamanPayload.qrPng} alt="Xaman QR Code" className="h-32 w-32 rounded-xl border border-outline-variant bg-white object-cover" />
             <div className="text-sm text-on-surface-variant">
-              <p className="font-bold text-on-surface">使用 Xaman App 掃描 QR Code</p>
+              <p className="font-bold text-on-surface">{t("auth.scanXaman")}</p>
               <p className="mt-1 break-all font-mono text-xs">{xamanPayload.uuid}</p>
               <button className="btn-primary mt-3" type="button" onClick={verifyXaman}>
                 <QrCode size={17} />
-                驗證簽署
+                {t("auth.verifySignature")}
               </button>
             </div>
           </div>
@@ -125,7 +125,7 @@ export default function AuthPage() {
 
         <div className="mt-6 flex items-center gap-2 text-xs font-bold text-on-surface-variant/70">
           <Lock size={16} />
-          XRPL Testnet demo environment
+          {t("auth.testnetEnvironment")}
         </div>
       </div>
     </section>

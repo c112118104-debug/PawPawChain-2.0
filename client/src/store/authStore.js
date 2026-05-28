@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import i18n from "../i18n";
 import { api } from "../lib/api";
 
 export const useAuthStore = create((set, get) => ({
@@ -18,7 +19,7 @@ export const useAuthStore = create((set, get) => ({
       get().setSession(response.data);
       return response.data;
     } catch (error) {
-      const message = error.response?.data?.message ?? "登入失敗，請確認帳號與密碼。";
+      const message = error.response?.data?.message ?? i18n.t("auth.loginFailed");
       set({ error: message });
       throw new Error(message);
     } finally {
@@ -32,7 +33,7 @@ export const useAuthStore = create((set, get) => ({
       get().setSession(response.data);
       return response.data;
     } catch (error) {
-      const message = error.response?.data?.message ?? "註冊失敗，請稍後再試。";
+      const message = error.response?.data?.message ?? i18n.t("auth.registerFailed");
       set({ error: message });
       throw new Error(message);
     } finally {
@@ -47,7 +48,7 @@ export const useAuthStore = create((set, get) => ({
       get().setSession(verified.data);
       return { payload: payload.data, session: verified.data };
     } catch (error) {
-      const message = error.response?.data?.message ?? "Xaman 登入失敗。";
+      const message = error.response?.data?.message ?? i18n.t("auth.xamanFailed");
       set({ error: message });
       throw new Error(message);
     } finally {
