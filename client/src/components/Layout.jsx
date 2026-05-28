@@ -1,5 +1,6 @@
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   Award,
   BarChart3,
@@ -13,7 +14,8 @@ import {
   SearchCheck,
   Trophy,
   UserRound,
-  WalletCards
+  WalletCards,
+  X
 } from "lucide-react";
 import { languages } from "../i18n";
 import { useAuthStore } from "../store/authStore";
@@ -35,29 +37,135 @@ function navClass({ isActive }) {
   ].join(" ");
 }
 
-function LanguageSwitcher() {
-  const { i18n, t } = useTranslation();
-  const currentLanguage = languages.some((language) => language.code === i18n.resolvedLanguage) ? i18n.resolvedLanguage : i18n.language;
+function mobileNavClass({ isActive }) {
+  return [
+    "flex min-h-12 w-full items-center gap-3 rounded-xl px-4 text-sm font-black transition",
+    isActive ? "bg-primary-container text-on-primary-container shadow-sm" : "text-on-surface-variant hover:bg-surface-container hover:text-primary"
+  ].join(" ");
+}
+
+function LanguageFlag({ code }) {
+  const baseClass = "relative h-4 w-5 shrink-0 overflow-hidden rounded-[0.25rem] border border-outline-variant/60 shadow-sm";
+
+  if (code === "zh-TW") {
+    return (
+      <span className={`${baseClass} bg-[#d81e34]`} aria-hidden="true">
+        <span className="absolute left-0 top-0 h-2.5 w-3 bg-[#203a8f]">
+          <span className="absolute left-1 top-[0.1875rem] h-1 w-1 rounded-full bg-white" />
+        </span>
+      </span>
+    );
+  }
+
+  if (code === "ja") {
+    return (
+      <span className={`${baseClass} bg-white`} aria-hidden="true">
+        <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#bc002d]" />
+      </span>
+    );
+  }
 
   return (
-    <label className="focus-within:ring-primary inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-outline-variant/60 bg-white px-2.5 text-sm font-black text-on-surface shadow-sm transition focus-within:ring-2">
-      <Languages size={16} className="text-primary" />
-      <span className="sr-only">{t("language.label")}</span>
-      <span className="relative inline-flex items-center">
-        <select
-          className="w-[3.75rem] cursor-pointer appearance-none truncate bg-transparent pr-4 text-sm font-black outline-none"
-          value={currentLanguage}
-          onChange={(event) => i18n.changeLanguage(event.target.value)}
-        >
-          {languages.map((language) => (
-            <option key={language.code} value={language.code}>
-              {t(language.labelKey)}
-            </option>
-          ))}
-        </select>
-        <ChevronDown size={14} className="pointer-events-none absolute right-0 text-on-surface-variant" />
+    <span
+      className={`${baseClass} bg-[repeating-linear-gradient(to_bottom,#b22234_0,#b22234_0.125rem,#fff_0.125rem,#fff_0.25rem)]`}
+      aria-hidden="true"
+    >
+      <span className="absolute left-0 top-0 h-[0.5625rem] w-2.5 bg-[#3c3b6e]">
+        <span className="absolute left-[0.125rem] top-[0.125rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
+        <span className="absolute left-[0.375rem] top-[0.125rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
+        <span className="absolute left-[0.625rem] top-[0.125rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
+        <span className="absolute left-[0.25rem] top-[0.375rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
+        <span className="absolute left-[0.5rem] top-[0.375rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
       </span>
-    </label>
+    </span>
+  );
+}
+
+function LanguageSwitcher() {
+  const { i18n, t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const switcherRef = useRef(null);
+  const currentLanguage = languages.some((language) => language.code === i18n.resolvedLanguage) ? i18n.resolvedLanguage : i18n.language;
+  const activeLanguage = languages.find((language) => language.code === currentLanguage) ?? languages[0];
+
+  useEffect(() => {
+    if (!open) {
+      return undefined;
+    }
+
+    const handlePointerDown = (event) => {
+      if (!switcherRef.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  const selectLanguage = (languageCode) => {
+    i18n.changeLanguage(languageCode);
+    setOpen(false);
+  };
+
+  return (
+    <div ref={switcherRef} className="relative shrink-0">
+      <button
+        type="button"
+        className={[
+          "focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-outline-variant/60 bg-white px-3 text-sm font-black text-on-surface shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:text-primary",
+          open ? "border-primary bg-primary-container/20 text-primary shadow-lift" : ""
+        ].join(" ")}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={t("language.label")}
+        onClick={() => setOpen((isOpen) => !isOpen)}
+      >
+        <Languages size={16} className="text-primary" />
+        <LanguageFlag code={activeLanguage.code} />
+        <span className="min-w-11 text-left">{t(activeLanguage.labelKey)}</span>
+        <ChevronDown size={14} className={`text-on-surface-variant transition ${open ? "rotate-180 text-primary" : ""}`} />
+      </button>
+
+      {open ? (
+        <div className="absolute right-0 top-full z-[70] mt-2 w-40 overflow-hidden rounded-xl border border-outline-variant/70 bg-white/95 p-1.5 shadow-lift backdrop-blur-xl">
+          <div className="px-3 pb-1.5 pt-1 text-[0.68rem] font-black uppercase text-on-surface-variant">{t("language.label")}</div>
+          <div role="listbox" aria-label={t("language.label")} className="grid gap-1">
+            {languages.map((language) => {
+              const selected = language.code === currentLanguage;
+
+              return (
+                <button
+                  key={language.code}
+                  type="button"
+                  role="option"
+                  aria-selected={selected}
+                  className={[
+                    "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-bold transition",
+                    selected ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container hover:text-primary"
+                  ].join(" ")}
+                  onClick={() => selectLanguage(language.code)}
+                >
+                  <LanguageFlag code={language.code} />
+                  <span>{t(language.labelKey)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -65,17 +173,48 @@ export default function Layout() {
   const { t } = useTranslation();
   const { user, logout } = useAuthStore();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const navigationItems = [
+    ...baseNav,
+    ...(user?.role === "SHELTER_ADMIN" || user?.role === "ADMIN" ? [{ to: "/shelter", labelKey: "nav.shelter", icon: ClipboardList }] : []),
+    ...(user?.role === "ADMIN" ? [{ to: "/admin", labelKey: "nav.admin", icon: BarChart3 }] : [])
+  ];
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) {
+      return undefined;
+    }
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
 
   const handleLogout = () => {
     logout();
+    setMenuOpen(false);
     navigate("/");
   };
 
   return (
     <div className="min-h-screen bg-background text-on-background">
-      <header className="fixed left-0 top-0 z-50 w-full border-b border-outline-variant/40 bg-surface/85 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto flex min-h-16 w-full max-w-[96rem] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="flex shrink-0 items-center gap-2">
+      <header className="fixed left-0 top-0 z-50 w-full bg-surface/85 backdrop-blur-xl">
+        <div className="mx-auto flex min-h-16 w-full max-w-[96rem] items-center gap-3 px-4 py-3 sm:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <Link to="/" className="flex shrink-0 items-center gap-2 xl:justify-self-start">
             <img src="/images/Logo.png" alt="PawPawChain Logo" className="h-12 w-12 rounded-xl object-contain shadow-soft" />
             <div>
               <p className="font-display text-xl font-black leading-tight text-primary">PawPawChain</p>
@@ -83,28 +222,16 @@ export default function Layout() {
             </div>
           </Link>
 
-          <nav className="hidden min-w-0 flex-1 items-center gap-1 overflow-x-auto rounded-full border border-outline-variant/60 bg-white/70 p-1 shadow-sm xl:flex">
-            {baseNav.map((item) => (
+          <nav className="hidden min-w-0 items-center gap-1 justify-self-center overflow-x-auto rounded-full bg-white/70 p-1 xl:flex">
+            {navigationItems.map((item) => (
               <NavLink key={item.to} to={item.to} className={navClass}>
                 <item.icon size={16} />
                 {t(item.labelKey)}
               </NavLink>
             ))}
-            {user?.role === "SHELTER_ADMIN" || user?.role === "ADMIN" ? (
-              <NavLink to="/shelter" className={navClass}>
-                <ClipboardList size={16} />
-                {t("nav.shelter")}
-              </NavLink>
-            ) : null}
-            {user?.role === "ADMIN" ? (
-              <NavLink to="/admin" className={navClass}>
-                <BarChart3 size={16} />
-                {t("nav.admin")}
-              </NavLink>
-            ) : null}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+          <div className="ml-auto flex shrink-0 items-center justify-end gap-2 xl:ml-0 xl:justify-self-end">
             {user ? (
               <>
                 <div className="hidden text-right text-sm md:block">
@@ -125,35 +252,53 @@ export default function Layout() {
             <div className="hidden lg:block">
               <LanguageSwitcher />
             </div>
-            <button className="icon-button xl:hidden" type="button" title={t("menu.open")}>
-              <Menu size={18} />
+            <button
+              className="icon-button xl:hidden"
+              type="button"
+              title={t("menu.open")}
+              aria-label={t("menu.open")}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-navigation"
+              onClick={() => setMenuOpen((isOpen) => !isOpen)}
+            >
+              {menuOpen ? <X size={18} /> : <Menu size={18} />}
             </button>
           </div>
         </div>
 
-        <div className="overflow-x-auto border-t border-outline-variant/30 px-4 py-2 xl:hidden">
-          <div className="flex min-w-max items-center gap-2">
-            <nav className="flex gap-2">
-              {baseNav.map((item) => (
-                <NavLink key={item.to} to={item.to} className={navClass}>
-                  <item.icon size={16} />
-                  {t(item.labelKey)}
-                </NavLink>
-              ))}
-              {user?.role === "SHELTER_ADMIN" || user?.role === "ADMIN" ? (
-                <NavLink to="/shelter" className={navClass}>
-                  {t("nav.shelter")}
-                </NavLink>
-              ) : null}
-              {user?.role === "ADMIN" ? (
-                <NavLink to="/admin" className={navClass}>
-                  {t("nav.admin")}
-                </NavLink>
-              ) : null}
-            </nav>
+        <div
+          className={[
+            "fixed inset-x-0 top-[4.5rem] z-40 max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-outline-variant/40 bg-surface/95 px-4 pb-5 pt-3 shadow-lift backdrop-blur-xl transition xl:hidden",
+            menuOpen ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0"
+          ].join(" ")}
+          id="mobile-navigation"
+        >
+          <nav className="grid gap-1.5" aria-label="Mobile navigation">
+            {navigationItems.map((item) => (
+              <NavLink key={item.to} to={item.to} className={mobileNavClass}>
+                <item.icon size={18} />
+                <span>{t(item.labelKey)}</span>
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/50 pt-4">
+            {user ? (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black text-on-surface">{user.name}</p>
+                <p className="truncate text-xs font-bold text-on-surface-variant">{user.role}</p>
+              </div>
+            ) : (
+              <Link className="btn-primary min-h-10 px-4" to="/auth">
+                <UserRound size={16} />
+                {t("auth.login")}
+              </Link>
+            )}
             <LanguageSwitcher />
           </div>
         </div>
+
+        {menuOpen ? <button className="fixed inset-0 top-[4.5rem] z-30 cursor-default bg-on-surface/15 xl:hidden" type="button" aria-label={t("menu.open")} onClick={() => setMenuOpen(false)} /> : null}
       </header>
 
       <main>

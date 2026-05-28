@@ -58,11 +58,11 @@ export default function AuthPage() {
         </div>
 
         <div className="mt-8 flex gap-2 rounded-full border border-outline-variant bg-white p-1">
-          <button className={mode === "login" ? "btn-primary flex-1" : "btn-secondary flex-1 border-0 shadow-none"} type="button" onClick={() => setMode("login")}>
+          <button className={mode === "login" ? "btn-primary auth-mode-tab auth-mode-tab-active flex-1" : "btn-secondary auth-mode-tab auth-mode-tab-inactive flex-1"} type="button" onClick={() => setMode("login")}>
             <KeyRound size={17} />
             {t("auth.login")}
           </button>
-          <button className={mode === "register" ? "btn-primary flex-1" : "btn-secondary flex-1 border-0 shadow-none"} type="button" onClick={() => setMode("register")}>
+          <button className={mode === "register" ? "btn-primary auth-mode-tab auth-mode-tab-active flex-1" : "btn-secondary auth-mode-tab auth-mode-tab-inactive flex-1"} type="button" onClick={() => setMode("register")}>
             <UserPlus size={17} />
             {t("auth.register")}
           </button>
