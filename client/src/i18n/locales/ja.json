@@ -34,7 +34,7 @@
     "xamanFailed": "Xaman ログインに失敗しました。"
   },
   "language": { "label": "言語", "zhTW": "中文", "en": "English", "ja": "日本語" },
-  "menu": { "open": "メニューを開く" },
+  "menu": { "open": "メニューを開く", "close": "メニューを閉じる" },
   "common": {
     "autoAssign": "自動割り当て",
     "unknown": "不明",
@@ -111,6 +111,22 @@
     "startDonate": "寄付を始める",
     "viewLedger": "透明帳簿を見る",
     "stats": { "totalDonation": "累計寄付", "feedKg": "kg のフード", "members": "参加メンバー", "participants": "参加者", "shelters": "提携シェルター", "sites": "拠点" },
+    "impact": {
+      "eyebrow": "公益成果",
+      "title": "保護動物の一食一食を、確かな支援につなげます。",
+      "body": "フード寄付、メンバー参加、提携シェルターへの配送まで、PawPawChain は思いやりの行き先を見える形にします。",
+      "feedTitle": "フードが届き、空の器がまた満たされる",
+      "feedBody": "フードの一袋一袋を追跡できる寄付記録にし、猫や犬の日々の補給を支えます。",
+      "feedAlt": "フード袋、食器、猫と犬の温かなイラスト",
+      "memberTitle": "参加メンバーが継続的な支援を育てる",
+      "memberBody": "一人ひとりの参加が新しいケアの接点となり、救援や給餌、譲渡の物語を広げます。",
+      "memberAlt": "人物が猫や犬とふれあう愛情のイラスト",
+      "shelterTitle": "提携シェルターが確かな配送ルートをつなぐ",
+      "shelterBody": "三つの拠点が物資ニーズを受け止め、寄付を必要な場所へ届けます。",
+      "shelterAlt": "三つの拠点、地図ルート、シェルターのイラスト",
+      "previous": "前の公益成果",
+      "next": "次の公益成果"
+    },
     "cards": {
       "txProof": "取引証明",
       "txProofHint": "公開寄付は取引ハッシュから確認できます。",

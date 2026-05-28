@@ -34,7 +34,7 @@
     "xamanFailed": "Xaman login failed."
   },
   "language": { "label": "Language", "zhTW": "中文", "en": "English", "ja": "日本語" },
-  "menu": { "open": "Open menu" },
+  "menu": { "open": "Open menu", "close": "Close menu" },
   "common": {
     "autoAssign": "Auto assigned",
     "unknown": "Unknown",
@@ -111,6 +111,22 @@
     "startDonate": "Start donating",
     "viewLedger": "View ledger",
     "stats": { "totalDonation": "Total donated", "feedKg": "kg of food", "members": "Impact members", "participants": "participants", "shelters": "Partner shelters", "sites": "sites" },
+    "impact": {
+      "eyebrow": "Impact Results",
+      "title": "Every meal for stray animals is held with care.",
+      "body": "From food donations and member participation to partner shelter delivery, PawPawChain gives every act of care a visible path.",
+      "feedTitle": "Food arrives and empty bowls fill again",
+      "feedBody": "Food bags become traceable donation records, helping cats and dogs receive steady daily supplies.",
+      "feedAlt": "Warm illustration of food bags, bowls, cats, and dogs",
+      "memberTitle": "Impact members turn care into ongoing action",
+      "memberBody": "Each participant becomes a new care point, helping rescue, feeding, and adoption stories reach more people.",
+      "memberAlt": "Illustration of a person sharing care with cats and dogs",
+      "shelterTitle": "Partner shelters connect reliable delivery routes",
+      "shelterBody": "Three sites receive and route supply needs so donations move from the platform to the places that need them.",
+      "shelterAlt": "Illustration of three sites, a map route, and an animal shelter",
+      "previous": "Previous impact result",
+      "next": "Next impact result"
+    },
     "cards": {
       "txProof": "Transaction proof",
       "txProofHint": "Every public donation can be checked through its transaction hash.",

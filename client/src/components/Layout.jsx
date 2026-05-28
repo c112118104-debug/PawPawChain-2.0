@@ -23,11 +23,14 @@ import { useAuthStore } from "../store/authStore";
 const baseNav = [
   { to: "/", labelKey: "nav.home", icon: Home },
   { to: "/donate", labelKey: "nav.donate", icon: HeartHandshake },
-  { to: "/transparency", labelKey: "nav.transparency", icon: SearchCheck },
   { to: "/records", labelKey: "nav.records", icon: ClipboardList },
   { to: "/nfts", labelKey: "nav.nfts", icon: Award },
-  { to: "/leaderboard", labelKey: "nav.leaderboard", icon: Trophy },
   { to: "/profile", labelKey: "nav.profile", icon: WalletCards }
+];
+
+const footerNav = [
+  { to: "/transparency", labelKey: "nav.transparency", icon: SearchCheck },
+  { to: "/leaderboard", labelKey: "nav.leaderboard", icon: Trophy }
 ];
 
 function navClass({ isActive }) {
@@ -132,10 +135,10 @@ function LanguageSwitcher() {
         aria-label={t("language.label")}
         onClick={() => setOpen((isOpen) => !isOpen)}
       >
-        <Languages size={16} className="text-primary" />
+        <Languages size={16} className="text-primary" aria-hidden="true" />
         <LanguageFlag code={activeLanguage.code} />
         <span className="min-w-11 text-left">{t(activeLanguage.labelKey)}</span>
-        <ChevronDown size={14} className={`text-on-surface-variant transition ${open ? "rotate-180 text-primary" : ""}`} />
+        <ChevronDown size={14} className={`text-on-surface-variant transition ${open ? "rotate-180 text-primary" : ""}`} aria-hidden="true" />
       </button>
 
       {open ? (
@@ -211,11 +214,11 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-on-background">
+    <div className="flex min-h-screen flex-col bg-background text-on-background">
       <header className="fixed left-0 top-0 z-50 w-full bg-surface/85 backdrop-blur-xl">
         <div className="mx-auto flex min-h-16 w-full max-w-[96rem] items-center gap-3 px-4 py-3 sm:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <Link to="/" className="flex shrink-0 items-center gap-2 xl:justify-self-start">
-            <img src="/images/Logo.png" alt="PawPawChain Logo" className="h-12 w-12 rounded-xl object-contain shadow-soft" />
+            <img src="/images/Logo.png" alt="PawPawChain Logo" className="h-12 w-12 rounded-xl object-contain shadow-soft" width="48" height="48" />
             <div>
               <p className="font-display text-xl font-black leading-tight text-primary">PawPawChain</p>
               <p className="hidden text-xs font-bold text-on-surface-variant sm:block">{t("brand.tagline")}</p>
@@ -225,7 +228,7 @@ export default function Layout() {
           <nav className="hidden min-w-0 items-center gap-1 justify-self-center overflow-x-auto rounded-full bg-white/70 p-1 xl:flex">
             {navigationItems.map((item) => (
               <NavLink key={item.to} to={item.to} className={navClass}>
-                <item.icon size={16} />
+                <item.icon size={16} aria-hidden="true" />
                 {t(item.labelKey)}
               </NavLink>
             ))}
@@ -239,15 +242,17 @@ export default function Layout() {
                   <p className="text-xs text-on-surface-variant">{user.role}</p>
                 </div>
                 <button className="btn-secondary min-h-10 px-4" type="button" onClick={handleLogout} title={t("auth.logout")}>
-                  <LogOut size={16} />
+                  <LogOut size={16} aria-hidden="true" />
                   <span className="hidden sm:inline">{t("auth.logout")}</span>
                 </button>
               </>
             ) : (
-              <Link className="btn-primary min-h-10 px-4" to="/auth">
-                <UserRound size={16} />
-                <span className="hidden sm:inline">{t("auth.login")}</span>
-              </Link>
+              <div className="hidden xl:block">
+                <Link className="btn-primary min-h-10 px-4" to="/auth">
+                  <UserRound size={16} aria-hidden="true" />
+                  <span>{t("auth.login")}</span>
+                </Link>
+              </div>
             )}
             <div className="hidden lg:block">
               <LanguageSwitcher />
@@ -255,13 +260,13 @@ export default function Layout() {
             <button
               className="icon-button xl:hidden"
               type="button"
-              title={t("menu.open")}
-              aria-label={t("menu.open")}
+              title={menuOpen ? t("menu.close") : t("menu.open")}
+              aria-label={menuOpen ? t("menu.close") : t("menu.open")}
               aria-expanded={menuOpen}
               aria-controls="mobile-navigation"
               onClick={() => setMenuOpen((isOpen) => !isOpen)}
             >
-              {menuOpen ? <X size={18} /> : <Menu size={18} />}
+              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -276,7 +281,7 @@ export default function Layout() {
           <nav className="grid gap-1.5" aria-label="Mobile navigation">
             {navigationItems.map((item) => (
               <NavLink key={item.to} to={item.to} className={mobileNavClass}>
-                <item.icon size={18} />
+                <item.icon size={18} aria-hidden="true" />
                 <span>{t(item.labelKey)}</span>
               </NavLink>
             ))}
@@ -290,7 +295,7 @@ export default function Layout() {
               </div>
             ) : (
               <Link className="btn-primary min-h-10 px-4" to="/auth">
-                <UserRound size={16} />
+                <UserRound size={16} aria-hidden="true" />
                 {t("auth.login")}
               </Link>
             )}
@@ -298,12 +303,39 @@ export default function Layout() {
           </div>
         </div>
 
-        {menuOpen ? <button className="fixed inset-0 top-[4.5rem] z-30 cursor-default bg-on-surface/15 xl:hidden" type="button" aria-label={t("menu.open")} onClick={() => setMenuOpen(false)} /> : null}
+        {menuOpen ? <button className="fixed inset-0 top-[4.5rem] z-30 cursor-default bg-on-surface/15 xl:hidden" type="button" aria-label={t("menu.close")} onClick={() => setMenuOpen(false)} /> : null}
       </header>
 
-      <main>
+      <main className="flex-1">
         <Outlet />
       </main>
+
+      <footer className="warm-band border-t border-outline-variant/40">
+        <div className="section-shell grid gap-8 py-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="min-w-0">
+            <Link to="/" className="focus-ring inline-flex w-fit items-center gap-2 rounded-xl">
+              <img src="/images/Logo.png" alt="PawPawChain Logo" className="h-10 w-10 rounded-lg object-contain shadow-sm" width="40" height="40" loading="lazy" />
+              <div className="min-w-0">
+                <p className="font-display text-lg font-black leading-tight text-primary">PawPawChain</p>
+                <p className="text-sm font-bold text-on-surface-variant">{t("brand.tagline")}</p>
+              </div>
+            </Link>
+          </div>
+
+          <nav className="flex flex-wrap gap-2" aria-label="Footer navigation">
+            {footerNav.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-white/75 px-4 text-sm font-black text-primary transition duration-200 hover:bg-primary-container hover:text-on-primary-container"
+              >
+                <item.icon size={16} aria-hidden="true" />
+                {t(item.labelKey)}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }
