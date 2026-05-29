@@ -33,7 +33,7 @@
     "registerFailed": "登録に失敗しました。後でもう一度お試しください。",
     "xamanFailed": "Xaman ログインに失敗しました。"
   },
-  "language": { "label": "言語", "zhTW": "中文", "en": "English", "ja": "日本語" },
+  "language": { "label": "言語", "zhTW": "中文", "en": "English", "ja": "日本語", "de": "Deutsch" },
   "menu": { "open": "メニューを開く", "close": "メニューを閉じる" },
   "common": {
     "autoAssign": "自動割り当て",
@@ -111,6 +111,16 @@
     "startDonate": "寄付を始める",
     "viewLedger": "透明帳簿を見る",
     "stats": { "totalDonation": "累計寄付", "feedKg": "kg のフード", "members": "参加メンバー", "participants": "参加者", "shelters": "提携シェルター", "sites": "拠点" },
+    "foodBowl": {
+      "title": "一つひとつのフードを、今日の満たされた食事へ",
+      "body": "すべての寄付は実際のフードとなり、支援を必要とするシェルターや保護を待つ動物たちへ届けられます。",
+      "ariaLabel": "ペットフードで少しずつ満たされるフードボウルのイラスト"
+    },
+    "shelterMap": {
+      "title": "{{count}} つの提携拠点をつなぎ、必要な場所へ物資を届けます",
+      "body": "寄付された物資を提携シェルターとつなぐことで、フード、ケア、思いやりをより効率よく届けます。一つひとつの拠点が、保護動物が再びケアを受けるための出発点です。",
+      "ariaLabel": "台湾地図上の提携シェルター拠点を示すパララックスイラスト"
+    },
     "impact": {
       "eyebrow": "公益成果",
       "title": "保護動物の一食一食を、確かな支援につなげます。",
@@ -129,6 +139,7 @@
     },
     "cards": {
       "txProof": "取引証明",
+      "txProofValue": "オンチェーン Hash",
       "txProofHint": "公開寄付は取引ハッシュから確認できます。",
       "proofStorage": "証明保存",
       "proofStorageHint": "metadata と報告は IPFS で保存されます。",
@@ -146,7 +157,7 @@
     "recentTitle": "最近のオンチェーン記録",
     "recentDescription": "公開帳簿には寄付概要、XRPL Hash、IPFS metadata が保存され、寄付者とシェルターが一緒に確認できます。",
     "goLedger": "透明帳簿へ",
-    "table": { "donationNo": "寄付番号", "goods": "物資", "shelter": "シェルター", "status": "状態" },
+    "table": { "donationNo": "寄付番号", "goods": "物資", "shelter": "シェルター", "status": "状態", "onChainHash": "オンチェーン Hash" },
     "readyTitle": "Web3 公益寄付を体験しますか？",
     "readyBody": "demo アカウントまたは Xaman でログインし、寄付と証明の流れを試せます。",
     "loginDemo": "ログインして体験"

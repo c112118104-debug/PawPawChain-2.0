@@ -33,7 +33,7 @@
     "registerFailed": "Registration failed. Please try again later.",
     "xamanFailed": "Xaman login failed."
   },
-  "language": { "label": "Language", "zhTW": "中文", "en": "English", "ja": "日本語" },
+  "language": { "label": "Language", "zhTW": "中文", "en": "English", "ja": "日本語", "de": "Deutsch" },
   "menu": { "open": "Open menu", "close": "Close menu" },
   "common": {
     "autoAssign": "Auto assigned",
@@ -111,6 +111,16 @@
     "startDonate": "Start donating",
     "viewLedger": "View ledger",
     "stats": { "totalDonation": "Total donated", "feedKg": "kg of food", "members": "Impact members", "participants": "participants", "shelters": "Partner shelters", "sites": "sites" },
+    "foodBowl": {
+      "title": "Turning every bag of food into a full meal today",
+      "body": "Every donation becomes real food delivered to shelters and stray animals that need support.",
+      "ariaLabel": "Illustration of a food bowl gradually filling with pet food"
+    },
+    "shelterMap": {
+      "title": "Connecting {{count}} partner sites so supplies reach the places that need them most",
+      "body": "We link donated supplies with partner shelters so food, care, and kindness can be distributed more efficiently. Every site is a starting point for stray animals to receive care again.",
+      "ariaLabel": "Parallax illustration of partner shelter sites on a Taiwan map"
+    },
     "impact": {
       "eyebrow": "Impact Results",
       "title": "Every meal for stray animals is held with care.",
@@ -129,6 +139,7 @@
     },
     "cards": {
       "txProof": "Transaction proof",
+      "txProofValue": "On-chain Hash",
       "txProofHint": "Every public donation can be checked through its transaction hash.",
       "proofStorage": "Proof storage",
       "proofStorageHint": "Metadata and reports are preserved through IPFS.",
@@ -146,7 +157,7 @@
     "recentTitle": "Recent on-chain records",
     "recentDescription": "The public ledger keeps donation summaries, XRPL Hashes, and IPFS metadata for donors and shelters to audit together.",
     "goLedger": "Open transparency ledger",
-    "table": { "donationNo": "Donation No.", "goods": "Supplies", "shelter": "Shelter", "status": "Status" },
+    "table": { "donationNo": "Donation No.", "goods": "Supplies", "shelter": "Shelter", "status": "Status", "onChainHash": "On-chain Hash" },
     "readyTitle": "Ready to try Web3 impact donations?",
     "readyBody": "Log in with a demo account or Xaman to walk through the full donation and certificate flow.",
     "loginDemo": "Try login"

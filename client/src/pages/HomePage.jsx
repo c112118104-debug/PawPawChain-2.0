@@ -23,11 +23,14 @@ import { getFeedItemName, getStatusLabel, shortText } from "../lib/labels";
 import { useAuthStore } from "../store/authStore";
 
 const heroImage = "/images/dashboard_bg.png";
-const homeStats = {
-  totalWeightKg: 15,
-  donorCount: 1,
-  shelterCount: 3
+const emptyHomeStats = {
+  totalWeightKg: 0,
+  donorCount: 0,
+  memberCount: 0,
+  shelterCount: 0
 };
+const heroParallaxMaxX = 8;
+const heroParallaxMaxY = 6;
 
 const web3Features = [
   { icon: DatabaseZap, titleKey: "home.features.ledgerTitle", bodyKey: "home.features.ledgerBody" },
@@ -40,9 +43,13 @@ export default function HomePage() {
   const user = useAuthStore((state) => state.user);
   const [data, setData] = useState({ stats: {}, latestDonations: [] });
   const heroMediaRef = useRef(null);
+  const stats = { ...emptyHomeStats, ...data.stats };
 
   useEffect(() => {
-    api.get("/public/stats").then((response) => setData({ latestDonations: response.data.latestDonations ?? [] }));
+    api.get("/public/stats").then((response) => setData({
+      stats: response.data.stats ?? {},
+      latestDonations: response.data.latestDonations ?? []
+    }));
   }, []);
 
   const moveHeroMedia = (event) => {
@@ -56,8 +63,8 @@ export default function HomePage() {
     }
 
     const rect = event.currentTarget.getBoundingClientRect();
-    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 18;
-    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 14;
+    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2 * heroParallaxMaxX;
+    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2 * heroParallaxMaxY;
     heroMediaRef.current.style.setProperty("--hero-parallax-x", `${x}px`);
     heroMediaRef.current.style.setProperty("--hero-parallax-y", `${y}px`);
   };
@@ -109,18 +116,18 @@ export default function HomePage() {
 
       <section className="section-shell relative z-20 -mt-12">
         <div className="panel grid overflow-hidden md:grid-cols-3 md:divide-x md:divide-outline-variant">
-          <HomeStat label={t("home.stats.totalDonation")} value={homeStats.totalWeightKg} unit={t("home.stats.feedKg")} locale={i18n.language} />
-          <HomeStat label={t("home.stats.members")} value={homeStats.donorCount} unit={t("home.stats.participants")} locale={i18n.language} />
-          <HomeStat label={t("home.stats.shelters")} value={homeStats.shelterCount} unit={t("home.stats.sites")} locale={i18n.language} />
+          <HomeStat label={t("home.stats.totalDonation")} value={stats.totalWeightKg} unit={t("home.stats.feedKg")} locale={i18n.language} />
+          <HomeStat label={t("home.stats.members")} value={stats.memberCount} unit={t("home.stats.participants")} locale={i18n.language} />
+          <HomeStat label={t("home.stats.shelters")} value={stats.shelterCount} unit={t("home.stats.sites")} locale={i18n.language} />
         </div>
       </section>
 
-      <FoodBowlParallaxSection locale={i18n.language} />
-      <ShelterMapParallaxSection locale={i18n.language} />
+      <FoodBowlParallaxSection locale={i18n.language} totalWeightKg={stats.totalWeightKg} />
+      <ShelterMapParallaxSection locale={i18n.language} shelterCount={stats.shelterCount} />
 
       <section className="section-shell py-16">
         <div className="grid gap-4 md:grid-cols-3">
-          <StatCard icon={PackageCheck} label={t("home.cards.txProof")} value="鏈上 Hash" hint={t("home.cards.txProofHint")} />
+          <StatCard icon={PackageCheck} label={t("home.cards.txProof")} value={t("home.cards.txProofValue")} hint={t("home.cards.txProofHint")} />
           <StatCard icon={DatabaseZap} label={t("home.cards.proofStorage")} value="IPFS CID" hint={t("home.cards.proofStorageHint")} />
           <StatCard icon={Sparkles} label={t("home.cards.impactReward")} value="Token / NFT" hint={t("home.cards.impactRewardHint")} />
         </div>
@@ -163,7 +170,7 @@ export default function HomePage() {
                   <th className="w-[21%]">{t("home.table.goods")}</th>
                   <th className="w-[18%]">{t("home.table.shelter")}</th>
                   <th className="w-[14%]">{t("home.table.status")}</th>
-                  <th>鏈上 Hash</th>
+                  <th>{t("home.table.onChainHash")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -214,32 +221,33 @@ export default function HomePage() {
   );
 }
 
-function FoodBowlParallaxSection({ locale }) {
+function FoodBowlParallaxSection({ locale, totalWeightKg }) {
+  const { t } = useTranslation();
   const sectionRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
-  const [displayWeight, setDisplayWeight] = useState(shouldReduceMotion ? homeStats.totalWeightKg : 0);
+  const [displayWeight, setDisplayWeight] = useState(shouldReduceMotion ? totalWeightKg : 0);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"]
   });
   const fillProgress = useTransform(scrollYProgress, [0.12, 0.92], [0, 1]);
-  const countProgress = useTransform(fillProgress, [0, 1], [0, homeStats.totalWeightKg]);
+  const countProgress = useTransform(fillProgress, [0, 1], [0, totalWeightKg]);
   const textY = useSpring(useTransform(fillProgress, [0, 1], shouldReduceMotion ? [0, 0] : [28, -24]), { stiffness: 90, damping: 24 });
 
   useMotionValueEvent(countProgress, "change", (latestValue) => {
     if (shouldReduceMotion) {
-      setDisplayWeight(homeStats.totalWeightKg);
+      setDisplayWeight(totalWeightKg);
       return;
     }
 
-    setDisplayWeight(Math.max(0, Math.min(homeStats.totalWeightKg, latestValue)));
+    setDisplayWeight(Math.max(0, Math.min(totalWeightKg, latestValue)));
   });
 
   useEffect(() => {
     if (shouldReduceMotion) {
-      setDisplayWeight(homeStats.totalWeightKg);
+      setDisplayWeight(totalWeightKg);
     }
-  }, [shouldReduceMotion]);
+  }, [shouldReduceMotion, totalWeightKg]);
 
   return (
     <section ref={sectionRef} className="relative min-h-[180vh] bg-[#f7efe3]">
@@ -254,26 +262,26 @@ function FoodBowlParallaxSection({ locale }) {
           <motion.div className="max-w-xl" style={{ y: textY }}>
             <p className="eyebrow bg-white/70 text-primary">
               <HeartHandshake size={14} aria-hidden="true" />
-              累計捐贈
+              {t("home.stats.totalDonation")}
             </p>
             <h2 className="mt-5 font-display text-4xl font-black leading-tight text-[#27482d] sm:text-5xl lg:text-6xl">
-              讓每一份飼料，變成牠們今天的溫飽
+              {t("home.foodBowl.title")}
             </h2>
             <p className="mt-5 text-base leading-7 text-[#6d5a43] sm:text-lg sm:leading-8">
-              每一份捐贈都會轉化為實際的糧食，送往需要幫助的收容單位與流浪動物身邊。
+              {t("home.foodBowl.body")}
             </p>
             <div className="mt-8 inline-flex items-end gap-2 rounded-2xl bg-white/75 px-5 py-4 shadow-[0_18px_50px_rgba(64,80,48,0.13)] backdrop-blur-md">
               <span className="font-display text-6xl font-black leading-none text-primary tabular-nums sm:text-7xl">
                 {displayWeight.toLocaleString(locale, { minimumFractionDigits: 0, maximumFractionDigits: 1 })}
               </span>
-              <span className="pb-2 text-sm font-black text-[#6d5a43] sm:text-base">kg 飼料</span>
+              <span className="pb-2 text-sm font-black text-[#6d5a43] sm:text-base">{t("home.stats.feedKg")}</span>
             </div>
           </motion.div>
 
           <div
             className="relative mx-auto aspect-square w-full max-w-[34rem]"
             role="img"
-            aria-label="逐漸被飼料填滿的飼料盆插畫"
+            aria-label={t("home.foodBowl.ariaLabel")}
           >
             <div className="absolute inset-0 rounded-full bg-[#d7b98f]/20 blur-3xl" aria-hidden="true" />
             <div className="relative h-full w-full">
@@ -316,7 +324,8 @@ function BowlFillLayer({ index, progress }) {
   );
 }
 
-function ShelterMapParallaxSection({ locale }) {
+function ShelterMapParallaxSection({ locale, shelterCount }) {
+  const { t } = useTranslation();
   const sectionRef = useRef(null);
   const shouldReduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
@@ -342,26 +351,26 @@ function ShelterMapParallaxSection({ locale }) {
           <motion.div className="max-w-xl" style={{ y: textY }}>
             <p className="eyebrow bg-white/70 text-primary">
               <MapPin size={14} aria-hidden="true" />
-              合作收容所
+              {t("home.stats.shelters")}
             </p>
             <h2 className="mt-4 font-display text-3xl font-black leading-tight text-[#27482d] sm:mt-5 sm:text-5xl lg:text-6xl">
-              串連 3 個合作場域，讓資源送到真正需要的地方
+              {t("home.shelterMap.title", { count: shelterCount })}
             </h2>
             <p className="mt-4 text-sm leading-6 text-[#6d5a43] sm:mt-5 sm:text-lg sm:leading-8">
-              我們將捐贈資源與合作收容場域連結，讓飼料、照護與愛心能更有效率地分配。每一個站點，都是流浪動物重新獲得照顧的起點。
+              {t("home.shelterMap.body")}
             </p>
             <div className="mt-5 inline-flex items-end gap-2 rounded-xl bg-white/75 px-4 py-3 shadow-[0_18px_50px_rgba(64,80,48,0.13)] backdrop-blur-md sm:mt-8 sm:px-5 sm:py-4">
               <span className="font-display text-4xl font-black leading-none text-primary tabular-nums sm:text-7xl">
-                {homeStats.shelterCount.toLocaleString(locale)}
+                {shelterCount.toLocaleString(locale)}
               </span>
-              <span className="pb-2 text-sm font-black text-[#6d5a43] sm:text-base">個站點</span>
+              <span className="pb-2 text-sm font-black text-[#6d5a43] sm:text-base">{t("home.stats.sites")}</span>
             </div>
           </motion.div>
 
           <motion.div
             className="relative mx-auto aspect-square w-full max-w-[13.5rem] sm:max-w-[30rem] lg:max-w-[34rem]"
             role="img"
-            aria-label="台灣地圖上的合作收容所站點視差插畫"
+            aria-label={t("home.shelterMap.ariaLabel")}
             style={{ y: mapY, scale: mapScale }}
           >
             <div className="relative h-full w-full">

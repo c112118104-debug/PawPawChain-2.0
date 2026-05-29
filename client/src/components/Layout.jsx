@@ -68,6 +68,15 @@ function LanguageFlag({ code }) {
     );
   }
 
+  if (code === "de") {
+    return (
+      <span
+        className={`${baseClass} bg-[linear-gradient(to_bottom,#000_0,#000_33.333%,#dd0000_33.333%,#dd0000_66.666%,#ffce00_66.666%,#ffce00_100%)]`}
+        aria-hidden="true"
+      />
+    );
+  }
+
   return (
     <span
       className={`${baseClass} bg-[repeating-linear-gradient(to_bottom,#b22234_0,#b22234_0.125rem,#fff_0.125rem,#fff_0.25rem)]`}
@@ -137,7 +146,7 @@ function LanguageSwitcher() {
       >
         <Languages size={16} className="text-primary" aria-hidden="true" />
         <LanguageFlag code={activeLanguage.code} />
-        <span className="min-w-11 text-left">{t(activeLanguage.labelKey)}</span>
+        <span className="w-14 truncate text-left">{t(activeLanguage.labelKey)}</span>
         <ChevronDown size={14} className={`text-on-surface-variant transition ${open ? "rotate-180 text-primary" : ""}`} aria-hidden="true" />
       </button>
 

@@ -39,7 +39,8 @@
     "label": "語言",
     "zhTW": "中文",
     "en": "English",
-    "ja": "日本語"
+    "ja": "日本語",
+    "de": "Deutsch"
   },
   "menu": {
     "open": "開啟選單",
@@ -127,6 +128,16 @@
       "shelters": "合作收容所",
       "sites": "個站點"
     },
+    "foodBowl": {
+      "title": "讓每一份飼料，變成牠們今天的溫飽",
+      "body": "每一份捐贈都會轉化為實際的糧食，送往需要幫助的收容單位與流浪動物身邊。",
+      "ariaLabel": "逐漸被飼料填滿的飼料盆插畫"
+    },
+    "shelterMap": {
+      "title": "串連 {{count}} 個合作場域，讓資源送到真正需要的地方",
+      "body": "我們將捐贈資源與合作收容場域連結，讓飼料、照護與愛心能更有效率地分配。每一個站點，都是流浪動物重新獲得照顧的起點。",
+      "ariaLabel": "台灣地圖上的合作收容所站點視差插畫"
+    },
     "impact": {
       "eyebrow": "公益成果",
       "title": "流浪動物的每一餐，都被好好接住。",
@@ -145,6 +156,7 @@
     },
     "cards": {
       "txProof": "交易證明",
+      "txProofValue": "鏈上 Hash",
       "txProofHint": "每筆公開捐贈都可以透過交易雜湊回查。",
       "proofStorage": "憑證保存",
       "proofStorageHint": "metadata 與回報資訊以 IPFS 方式留存。",
@@ -166,8 +178,10 @@
       "donationNo": "捐贈編號",
       "goods": "物資",
       "shelter": "收容所",
-      "status": "狀態"
+      "status": "狀態",
+      "onChainHash": "鏈上 Hash"
     },
+    "readyKicker": "Demo 已就緒",
     "readyTitle": "準備好體驗 Web3 公益捐贈了嗎？",
     "readyBody": "註冊帳號或 Xaman 流程登入，即可試走完整捐贈與憑證流程。",
     "loginDemo": "登入體驗"
