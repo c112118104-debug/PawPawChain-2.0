@@ -9,6 +9,9 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@rainbow-me/rainbowkit": "^2.2.11",
+    "@supabase/supabase-js": "^2.78.0",
+    "@tanstack/react-query": "^5.108.6",
     "@vitejs/plugin-react": "^4.3.4",
     "axios": "^1.7.9",
     "framer-motion": "^12.40.0",
@@ -17,6 +20,8 @@
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.1.1",
     "recharts": "^2.15.0",
+    "viem": "^2.58.10",
+    "wagmi": "^3.7.12",
     "zustand": "^5.0.2"
   },
   "devDependencies": {

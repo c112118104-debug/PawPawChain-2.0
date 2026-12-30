@@ -1,348 +1,210 @@
-import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import {
-  Award,
-  BarChart3,
-  ChevronDown,
-  ClipboardList,
-  HeartHandshake,
-  Home,
-  Languages,
-  LogOut,
-  Menu,
-  SearchCheck,
-  Trophy,
-  UserRound,
-  WalletCards,
-  X
-} from "lucide-react";
-import { languages } from "../i18n";
-import { useAuthStore } from "../store/authStore";
+import { useState } from 'react';
+import { Link, NavLink, Outlet } from 'react-router-dom';
+import { useAccount, useConnect, useDisconnect, useSwitchChain } from 'wagmi';
+import { sepolia } from 'wagmi/chains';
+import { useWalletAuth } from '../hooks/useWalletAuth';
 
-const baseNav = [
-  { to: "/", labelKey: "nav.home", icon: Home },
-  { to: "/donate", labelKey: "nav.donate", icon: HeartHandshake },
-  { to: "/records", labelKey: "nav.records", icon: ClipboardList },
-  { to: "/nfts", labelKey: "nav.nfts", icon: Award },
-  { to: "/profile", labelKey: "nav.profile", icon: WalletCards }
-];
+const ROLE_BADGE_MAP = {
+  ADMIN: {
+    label: '收容所管理員',
+    style: 'bg-purple-100 text-purple-800 border-purple-200',
+  },
+  SHELTER: {
+    label: '動物專戶',
+    style: 'bg-amber-100 text-amber-800 border-amber-200',
+  },
+  DONOR: {
+    label: '公益捐贈者',
+    style: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  },
+};
 
-const footerNav = [
-  { to: "/transparency", labelKey: "nav.transparency", icon: SearchCheck },
-  { to: "/leaderboard", labelKey: "nav.leaderboard", icon: Trophy }
-];
-
-function navClass({ isActive }) {
-  return [
-    "inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm font-bold transition",
-    isActive ? "bg-primary-container text-on-primary-container shadow-sm" : "text-on-surface-variant hover:bg-surface-container hover:text-primary"
-  ].join(" ");
-}
-
-function mobileNavClass({ isActive }) {
-  return [
-    "flex min-h-12 w-full items-center gap-3 rounded-xl px-4 text-sm font-black transition",
-    isActive ? "bg-primary-container text-on-primary-container shadow-sm" : "text-on-surface-variant hover:bg-surface-container hover:text-primary"
-  ].join(" ");
-}
-
-function LanguageFlag({ code }) {
-  const baseClass = "relative h-4 w-5 shrink-0 overflow-hidden rounded-[0.25rem] border border-outline-variant/60 shadow-sm";
-
-  if (code === "zh-TW") {
-    return (
-      <span className={`${baseClass} bg-[#d81e34]`} aria-hidden="true">
-        <span className="absolute left-0 top-0 h-2.5 w-3 bg-[#203a8f]">
-          <span className="absolute left-1 top-[0.1875rem] h-1 w-1 rounded-full bg-white" />
-        </span>
-      </span>
-    );
-  }
-
-  if (code === "ja") {
-    return (
-      <span className={`${baseClass} bg-white`} aria-hidden="true">
-        <span className="absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#bc002d]" />
-      </span>
-    );
-  }
-
-  if (code === "de") {
-    return (
-      <span
-        className={`${baseClass} bg-[linear-gradient(to_bottom,#000_0,#000_33.333%,#dd0000_33.333%,#dd0000_66.666%,#ffce00_66.666%,#ffce00_100%)]`}
-        aria-hidden="true"
-      />
-    );
-  }
-
-  return (
-    <span
-      className={`${baseClass} bg-[repeating-linear-gradient(to_bottom,#b22234_0,#b22234_0.125rem,#fff_0.125rem,#fff_0.25rem)]`}
-      aria-hidden="true"
-    >
-      <span className="absolute left-0 top-0 h-[0.5625rem] w-2.5 bg-[#3c3b6e]">
-        <span className="absolute left-[0.125rem] top-[0.125rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
-        <span className="absolute left-[0.375rem] top-[0.125rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
-        <span className="absolute left-[0.625rem] top-[0.125rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
-        <span className="absolute left-[0.25rem] top-[0.375rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
-        <span className="absolute left-[0.5rem] top-[0.375rem] h-[0.125rem] w-[0.125rem] rounded-full bg-white" />
-      </span>
-    </span>
-  );
-}
-
-function LanguageSwitcher() {
-  const { i18n, t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const switcherRef = useRef(null);
-  const currentLanguage = languages.some((language) => language.code === i18n.resolvedLanguage) ? i18n.resolvedLanguage : i18n.language;
-  const activeLanguage = languages.find((language) => language.code === currentLanguage) ?? languages[0];
-
-  useEffect(() => {
-    if (!open) {
-      return undefined;
-    }
-
-    const handlePointerDown = (event) => {
-      if (!switcherRef.current?.contains(event.target)) {
-        setOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener("pointerdown", handlePointerDown);
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("pointerdown", handlePointerDown);
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [open]);
-
-  const selectLanguage = (languageCode) => {
-    i18n.changeLanguage(languageCode);
-    setOpen(false);
-  };
-
-  return (
-    <div ref={switcherRef} className="relative shrink-0">
-      <button
-        type="button"
-        className={[
-          "focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border border-outline-variant/60 bg-white px-3 text-sm font-black text-on-surface shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-primary hover:text-primary",
-          open ? "border-primary bg-primary-container/20 text-primary shadow-lift" : ""
-        ].join(" ")}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        aria-label={t("language.label")}
-        onClick={() => setOpen((isOpen) => !isOpen)}
-      >
-        <Languages size={16} className="text-primary" aria-hidden="true" />
-        <LanguageFlag code={activeLanguage.code} />
-        <span className="w-14 truncate text-left">{t(activeLanguage.labelKey)}</span>
-        <ChevronDown size={14} className={`text-on-surface-variant transition ${open ? "rotate-180 text-primary" : ""}`} aria-hidden="true" />
-      </button>
-
-      {open ? (
-        <div className="absolute right-0 top-full z-[70] mt-2 w-40 overflow-hidden rounded-xl border border-outline-variant/70 bg-white/95 p-1.5 shadow-lift backdrop-blur-xl">
-          <div className="px-3 pb-1.5 pt-1 text-[0.68rem] font-black uppercase text-on-surface-variant">{t("language.label")}</div>
-          <div role="listbox" aria-label={t("language.label")} className="grid gap-1">
-            {languages.map((language) => {
-              const selected = language.code === currentLanguage;
-
-              return (
-                <button
-                  key={language.code}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  className={[
-                    "flex min-h-10 w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm font-bold transition",
-                    selected ? "bg-primary-container text-on-primary-container" : "text-on-surface-variant hover:bg-surface-container hover:text-primary"
-                  ].join(" ")}
-                  onClick={() => selectLanguage(language.code)}
-                >
-                  <LanguageFlag code={language.code} />
-                  <span>{t(language.labelKey)}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-    </div>
-  );
+function shortenAddress(addr) {
+  if (!addr) return '';
+  return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
 }
 
 export default function Layout() {
-  const { t } = useTranslation();
-  const { user, logout } = useAuthStore();
-  const navigate = useNavigate();
-  const location = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const { chain } = useAccount();
+  const { connect, connectors, isPending } = useConnect();
+  const { disconnect } = useDisconnect();
+  const { switchChain } = useSwitchChain();
+  const { address, isConnected, isLoading, role } = useWalletAuth();
 
-  const navigationItems = [
-    ...baseNav,
-    ...(user?.role === "SHELTER_ADMIN" || user?.role === "ADMIN" ? [{ to: "/shelter", labelKey: "nav.shelter", icon: ClipboardList }] : []),
-    ...(user?.role === "ADMIN" ? [{ to: "/admin", labelKey: "nav.admin", icon: BarChart3 }] : [])
-  ];
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
+  const isWrongNetwork = isConnected && chain && chain.id !== sepolia.id;
+  const badge = ROLE_BADGE_MAP[role];
 
-  useEffect(() => {
-    if (!menuOpen) {
-      return undefined;
+  const handleConnectMetaMask = () => {
+    const metamaskConnector =
+      connectors.find(
+        (c) => c.id === 'injected' || c.name.toLowerCase().includes('metamask')
+      ) || connectors[0];
+
+    if (metamaskConnector) {
+      connect({ connector: metamaskConnector });
     }
-
-    const handleKeyDown = (event) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [menuOpen]);
-
-  const handleLogout = () => {
-    logout();
-    setMenuOpen(false);
-    navigate("/");
   };
 
+  const navItems = [
+    { to: '/', label: '首頁', end: true },
+    { to: '/architecture', label: '系統架構' },
+    { to: '/donate', label: '愛心捐款' },
+    ...(role === 'SHELTER' ? [{ to: '/shelter', label: '動物簽收' }] : []),
+    { to: '/crm', label: '公益 CRM' },
+    { to: '/transparency', label: '透明紀錄' },
+    { to: '/leaderboard', label: '排行榜' },
+  ];
+
+  const navLinkClass = ({ isActive }) =>
+    `px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${
+      isActive
+        ? 'bg-emerald-50 text-emerald-700 font-bold'
+        : 'text-slate-600 hover:text-emerald-700 hover:bg-slate-50'
+    }`;
+
   return (
-    <div className="flex min-h-screen flex-col bg-background text-on-background">
-      <header className="fixed left-0 top-0 z-50 w-full bg-surface/85 backdrop-blur-xl">
-        <div className="mx-auto flex min-h-16 w-full max-w-[96rem] items-center gap-3 px-4 py-3 sm:px-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
-          <Link to="/" className="flex shrink-0 items-center gap-2 xl:justify-self-start">
-            <img src="/images/Logo.png" alt="PawPawChain Logo" className="h-12 w-12 rounded-xl object-contain shadow-soft" width="48" height="48" />
-            <div>
-              <p className="font-display text-xl font-black leading-tight text-primary">PawPawChain</p>
-              <p className="hidden text-xs font-bold text-on-surface-variant sm:block">{t("brand.tagline")}</p>
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      {/* 頂部導覽列 */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+          {/* Logo 與品牌名稱 */}
+          <Link to="/" className="flex items-center gap-2.5 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+              🐾
+            </div>
+            <div className="leading-tight">
+              <div className="font-bold text-base text-slate-900">PawPawChain</div>
+              <div className="text-[11px] text-slate-500">讓愛心捐助更透明</div>
             </div>
           </Link>
 
-          <nav className="hidden min-w-0 items-center gap-1 justify-self-center overflow-x-auto rounded-full bg-white/70 p-1 xl:flex">
-            {navigationItems.map((item) => (
-              <NavLink key={item.to} to={item.to} className={navClass}>
-                <item.icon size={16} aria-hidden="true" />
-                {t(item.labelKey)}
+          {/* 桌面版導覽選單 */}
+          <nav className="hidden md:flex items-center gap-1">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                className={navLinkClass}
+              >
+                {item.label}
               </NavLink>
             ))}
           </nav>
 
-          <div className="ml-auto flex shrink-0 items-center justify-end gap-2 xl:ml-0 xl:justify-self-end">
-            {user ? (
-              <>
-                <div className="hidden text-right text-sm md:block">
-                  <p className="font-bold text-on-surface">{user.name}</p>
-                  <p className="text-xs text-on-surface-variant">{user.role}</p>
-                </div>
-                <button className="btn-secondary min-h-10 px-4" type="button" onClick={handleLogout} title={t("auth.logout")}>
-                  <LogOut size={16} aria-hidden="true" />
-                  <span className="hidden sm:inline">{t("auth.logout")}</span>
-                </button>
-              </>
-            ) : (
-              <div className="hidden xl:block">
-                <Link className="btn-primary min-h-10 px-4" to="/auth">
-                  <UserRound size={16} aria-hidden="true" />
-                  <span>{t("auth.login")}</span>
-                </Link>
-              </div>
+          {/* 右側 MetaMask 錢包與角色徽章區 */}
+          <div className="flex items-center gap-2">
+            {isWrongNetwork && (
+              <button
+                type="button"
+                onClick={() => switchChain({ chainId: sepolia.id })}
+                className="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
+              >
+                切換至 Sepolia
+              </button>
             )}
-            <div className="hidden lg:block">
-              <LanguageSwitcher />
-            </div>
+
+            {isConnected ? (
+              <div className="flex items-center gap-2">
+                {!isLoading && badge && (
+                  <span
+                    className={`hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold border ${badge.style}`}
+                  >
+                    {badge.label}
+                  </span>
+                )}
+
+                <span
+                  title={address}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold bg-emerald-600 text-white shadow-sm"
+                >
+                  <span className="w-2 h-2 rounded-full bg-emerald-200 animate-pulse" />
+                  {shortenAddress(address)}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => disconnect()}
+                  className="px-3 py-1.5 rounded-xl text-xs font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                >
+                  斷開錢包
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={handleConnectMetaMask}
+                className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 shadow-sm"
+              >
+                {isPending ? '連線中...' : '連接 MetaMask'}
+              </button>
+            )}
+
+            {/* 手機版漢堡選單按鈕 */}
             <button
-              className="icon-button xl:hidden"
               type="button"
-              title={menuOpen ? t("menu.close") : t("menu.open")}
-              aria-label={menuOpen ? t("menu.close") : t("menu.open")}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-navigation"
-              onClick={() => setMenuOpen((isOpen) => !isOpen)}
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="md:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+              aria-label="開啟選單"
             >
-              {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
+              ☰
             </button>
           </div>
         </div>
 
-        <div
-          className={[
-            "fixed inset-x-0 top-[4.5rem] z-40 max-h-[calc(100vh-4.5rem)] overflow-y-auto border-t border-outline-variant/40 bg-surface/95 px-4 pb-5 pt-3 shadow-lift backdrop-blur-xl transition xl:hidden",
-            menuOpen ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-3 opacity-0"
-          ].join(" ")}
-          id="mobile-navigation"
-        >
-          <nav className="grid gap-1.5" aria-label="Mobile navigation">
-            {navigationItems.map((item) => (
-              <NavLink key={item.to} to={item.to} className={mobileNavClass}>
-                <item.icon size={18} aria-hidden="true" />
-                <span>{t(item.labelKey)}</span>
-              </NavLink>
-            ))}
-          </nav>
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-outline-variant/50 pt-4">
-            {user ? (
-              <div className="min-w-0">
-                <p className="truncate text-sm font-black text-on-surface">{user.name}</p>
-                <p className="truncate text-xs font-bold text-on-surface-variant">{user.role}</p>
+        {/* 手機版展開選單 */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2">
+            {isConnected && !isLoading && badge && (
+              <div className="pb-2 border-b border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-500">目前鏈上身分</span>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full font-bold border ${badge.style}`}
+                >
+                  {badge.label}
+                </span>
               </div>
-            ) : (
-              <Link className="btn-primary min-h-10 px-4" to="/auth">
-                <UserRound size={16} aria-hidden="true" />
-                {t("auth.login")}
-              </Link>
             )}
-            <LanguageSwitcher />
+            <div className="flex flex-col gap-1">
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={navLinkClass}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
           </div>
-        </div>
-
-        {menuOpen ? <button className="fixed inset-0 top-[4.5rem] z-30 cursor-default bg-on-surface/15 xl:hidden" type="button" aria-label={t("menu.close")} onClick={() => setMenuOpen(false)} /> : null}
+        )}
       </header>
 
-      <main className="flex-1">
+      {/* 主內容區 */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
         <Outlet />
       </main>
 
-      <footer className="warm-band border-t border-outline-variant/40">
-        <div className="section-shell grid gap-8 py-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-          <div className="min-w-0">
-            <Link to="/" className="focus-ring inline-flex w-fit items-center gap-2 rounded-xl">
-              <img src="/images/Logo.png" alt="PawPawChain Logo" className="h-10 w-10 rounded-lg object-contain shadow-sm" width="40" height="40" loading="lazy" />
-              <div className="min-w-0">
-                <p className="font-display text-lg font-black leading-tight text-primary">PawPawChain</p>
-                <p className="text-sm font-bold text-on-surface-variant">{t("brand.tagline")}</p>
-              </div>
+      {/* 底部頁尾 */}
+      <footer className="bg-white border-t border-slate-200 py-4 px-4">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-slate-700">PawPawChain 2.0</span>
+            <span>Sepolia 公益善款託管與動態 NFT 憑證系統</span>
+          </div>
+          <div className="flex items-center gap-4">
+            <Link to="/transparency" className="hover:text-emerald-700">
+              透明紀錄
+            </Link>
+            <Link to="/leaderboard" className="hover:text-emerald-700">
+              排行榜
             </Link>
           </div>
-
-          <nav className="flex flex-wrap gap-2" aria-label="Footer navigation">
-            {footerNav.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                className="focus-ring inline-flex min-h-11 items-center gap-2 rounded-full bg-white/75 px-4 text-sm font-black text-primary transition duration-200 hover:bg-primary-container hover:text-on-primary-container"
-              >
-                <item.icon size={16} aria-hidden="true" />
-                {t(item.labelKey)}
-              </Link>
-            ))}
-          </nav>
         </div>
       </footer>
     </div>

@@ -15,3 +15,6 @@ server/prisma/dev.db
 server/generated
 server/data/runtime-state.json
 .codex/
+.vscode/
+修改內容.docx
+新增資料夾/
